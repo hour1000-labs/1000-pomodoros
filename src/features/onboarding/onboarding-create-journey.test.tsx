@@ -48,23 +48,29 @@ describe('OnboardingCreateJourney', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Name your first Journey',
+        name: 'What do you want to make progress on?',
       })
     ).toBeTruthy();
     expect(screen.getByText('1 of 4')).toBeTruthy();
-    expect(screen.getByText('Track focused work, one pomodoro at a time.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Create a Journey for something you want to build, learn, or achieve. You can rename it anytime.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(document.querySelector('aside')).toBeNull();
     expect(document.querySelectorAll('[data-pomodoro-tomato]')).toHaveLength(0);
 
     const journeyName = screen.getByRole('textbox', { name: 'Journey name' });
     expect(screen.getAllByRole('textbox')).toHaveLength(1);
-    expect((journeyName as HTMLInputElement).placeholder).toBe('Learn guitar');
+    expect((journeyName as HTMLInputElement).placeholder).toBe('Learn Japanese');
     expect(document.activeElement).toBe(journeyName);
-    expect(screen.getByRole('button', { name: 'Continue' }).hasAttribute('disabled')).toBe(true);
+    expect(
+      screen.getByRole('button', { name: 'Choose this Journey' }).hasAttribute('disabled')
+    ).toBe(true);
     expect(screen.getByRole('link', { name: 'Exit' }).getAttribute('href')).toBe('/');
 
-    for (const example of ['Learn Spanish', 'Build my portfolio', 'Improve at chess']) {
+    for (const example of ['Build my SaaS', 'Write my novel', 'Get my first developer job']) {
       expect(screen.getByRole('button', { name: example })).toBeTruthy();
     }
   });
@@ -85,7 +91,7 @@ describe('OnboardingCreateJourney', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Name your next Journey',
+        name: 'What do you want to make progress on?',
       })
     ).toBeTruthy();
     expect((screen.getByRole('textbox', { name: 'Journey name' }) as HTMLInputElement).value).toBe(
@@ -101,7 +107,7 @@ describe('OnboardingCreateJourney', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Journey name' }), {
       target: { value: 'Learn piano' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose this Journey' }));
 
     await waitFor(() => {
       expect(screen.getByText('2 of 4')).toBeTruthy();
@@ -124,10 +130,14 @@ describe('OnboardingCreateJourney', () => {
 
     fireEvent.change(journeyName, { target: { value: 'a'.repeat(80) } });
     expect(screen.queryByText('Journey name must be 80 characters or fewer.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Continue' }).hasAttribute('disabled')).toBe(false);
+    expect(
+      screen.getByRole('button', { name: 'Choose this Journey' }).hasAttribute('disabled')
+    ).toBe(false);
 
     fireEvent.change(journeyName, { target: { value: '  x  ' } });
-    expect(screen.getByRole('button', { name: 'Continue' }).hasAttribute('disabled')).toBe(false);
+    expect(
+      screen.getByRole('button', { name: 'Choose this Journey' }).hasAttribute('disabled')
+    ).toBe(false);
   });
 
   it('trims and saves the Journey draft before continuing', async () => {
@@ -137,8 +147,8 @@ describe('OnboardingCreateJourney', () => {
     });
 
     fireEvent.change(journeyName, { target: { value: '  Learn guitar  ' } });
-    const continueButton = screen.getByRole('button', { name: 'Continue' });
-    fireEvent.click(continueButton);
+    const chooseJourneyButton = screen.getByRole('button', { name: 'Choose this Journey' });
+    fireEvent.click(chooseJourneyButton);
 
     expect(screen.getByRole('button', { name: 'Saving…' }).hasAttribute('disabled')).toBe(true);
 

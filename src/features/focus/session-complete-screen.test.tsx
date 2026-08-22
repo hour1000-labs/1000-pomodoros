@@ -161,7 +161,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${requestedSession.id}`);
 
-    expect(await screen.findByRole('link', { name: /View progress/ })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: /View Journey/ })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /View milestone/ })).toBeNull();
     expect(screen.getByRole('img', { name: 'Pomodoro 44: complete, newly earned' })).toBeTruthy();
     expect(screen.queryByRole('img', { name: /Pomodoro 45:.*newly earned/ })).toBeNull();
@@ -174,11 +174,11 @@ describe('Session Complete', () => {
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '2 pomodoros complete.' })
+      await screen.findByRole('heading', { level: 1, name: '2 Pomodoros added.' })
     ).toBeTruthy();
-    expect(screen.getByText('50 minutes')).toBeTruthy();
+    expect(screen.getByText('50 minutes of focused time recorded.')).toBeTruthy();
     expect(screen.getByText('Practice the F chord transition')).toBeTruthy();
-    expect(screen.getByText(/45 of .* Pomodoros/)).toBeTruthy();
+    expect(screen.getByText('45 of 2,400 Pomodoros for Learn guitar.')).toBeTruthy();
     expect(screen.getByText('2 newly earned Pomodoros are outlined.')).toBeTruthy();
     expect(screen.queryByText(/newly earned blocks?/i)).toBeNull();
     expect(screen.getByRole('img', { name: 'Pomodoro 44: complete, newly earned' })).toHaveProperty(
@@ -190,9 +190,35 @@ describe('Session Complete', () => {
       'true'
     );
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.getByRole('link', { name: /View progress/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /View Journey/ }).getAttribute('href')).toBe(
       '/journeys/journey-learn-guitar'
     );
+    expect(screen.getByRole('link', { name: /Focus again/ }).getAttribute('href')).toContain(
+      '/focus'
+    );
+  });
+
+  it('marks the first full Pomodoro and shows the exact custom Journey target', async () => {
+    const state = createSeedAppState();
+    state.focusSessions = [];
+    state.lastCompletedSessionId = null;
+    const journey = state.journeys[0];
+    if (!journey) throw new Error('Expected a seeded Journey');
+    journey.targetMinutes = 90;
+    const session = addCompletedSession(state);
+
+    await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your first Pomodoro is in.' })
+    ).toBeTruthy();
+    expect(screen.getByText('1 of 3.6 Pomodoros for Learn guitar.')).toBeTruthy();
+    expect(screen.getByText('25 minutes of focused time recorded.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /View Journey/ }).getAttribute('href')).toBe(
+      '/journeys/journey-learn-guitar'
+    );
+    expect(screen.getByRole('link', { name: /Focus again/ })).toBeTruthy();
+    expect(screen.getByText('1 of 10 Pomodoros')).toBeTruthy();
   });
 
   it('preserves fractional progress and pluralizes partial credit correctly', async () => {
@@ -202,7 +228,7 @@ describe('Session Complete', () => {
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '0.3 pomodoros complete.' })
+      await screen.findByRole('heading', { level: 1, name: '0.3 Pomodoros added.' })
     ).toBeTruthy();
     expect(
       screen.getByRole('img', {
@@ -259,7 +285,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${morningTimer.id}`);
 
-    expect(await screen.findByRole('heading', { name: '1 pomodoro complete.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Your first Pomodoro is in.' })).toBeTruthy();
     expect(screen.queryByText(/Focus day counted/)).toBeNull();
   });
 
@@ -298,7 +324,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${morningTimer.id}`);
 
-    expect(await screen.findByRole('heading', { name: '1 pomodoro complete.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Your first Pomodoro is in.' })).toBeTruthy();
     expect(screen.queryByText(/Focus day counted/)).toBeNull();
   });
 
@@ -338,7 +364,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${laterSession.id}`);
 
-    expect(await screen.findByRole('heading', { name: '1 pomodoro complete.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '1 Pomodoro added.' })).toBeTruthy();
     expect(screen.queryByText(/Focus day counted/)).toBeNull();
   });
 
@@ -354,7 +380,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
-    expect(await screen.findByText('4 minutes')).toBeTruthy();
+    expect(await screen.findByText('4 minutes of focused time recorded.')).toBeTruthy();
     expect(screen.queryByText(/Focus day counted/)).toBeNull();
   });
 
@@ -373,7 +399,7 @@ describe('Session Complete', () => {
 
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
-    expect(await screen.findByRole('heading', { name: '1 pomodoro complete.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Your first Pomodoro is in.' })).toBeTruthy();
     expect(screen.queryByText(/Focus day counted/)).toBeNull();
   });
 
@@ -468,7 +494,7 @@ describe('Session Complete', () => {
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '1 pomodoro complete.' })
+      await screen.findByRole('heading', { level: 1, name: '1 Pomodoro added.' })
     ).toBeTruthy();
 
     const reflectionToggle = screen.getByRole('button', {
@@ -510,9 +536,7 @@ describe('Session Complete', () => {
     expect((await screen.findByRole('link', { name: /View milestone/ })).getAttribute('href')).toBe(
       `/milestones/${crossedMilestone.id}`
     );
-    const restartHref = screen
-      .getByRole('link', { name: /Start another pomodoro/ })
-      .getAttribute('href');
+    const restartHref = screen.getByRole('link', { name: /Focus again/ }).getAttribute('href');
     expect(restartHref).toContain('/focus');
     expect(restartHref).toContain('journeyId=journey-learn-guitar');
     expect(restartHref).toContain('nextStepId=next-step-f-chord');

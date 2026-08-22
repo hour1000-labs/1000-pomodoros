@@ -10,7 +10,16 @@ import { PublicLayout } from './components/public-layout';
 
 export function LandingPage() {
   return (
-    <PublicLayout headerAction={<ImportSavedData compact confirmBeforeImport={false} />}>
+    <PublicLayout
+      headerAction={
+        <div className="flex w-full items-center justify-between gap-2 min-[32rem]:w-auto">
+          <PrimaryButton asChild size="sm">
+            <Link to="/onboarding/journey">Start a Journey</Link>
+          </PrimaryButton>
+          <ImportSavedData compact confirmBeforeImport={false} />
+        </div>
+      }
+    >
       <div className="space-y-20 md:space-y-28">
         {/* Hero Section & Product Preview */}
         <section
@@ -25,16 +34,19 @@ export function LandingPage() {
               Turn focused work into visible progress
             </h1>
             <p className="mb-8 max-w-[32rem] text-base text-ink/75 leading-relaxed md:text-lg">
-              Complete 25-minute pomodoros, build skills, and watch every hour you invest add up to
-              long-term mastery.
+              Choose something that matters. Focus on one clear Next step for 25 minutes, then watch
+              every session build toward it.
             </p>
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <PrimaryButton asChild size="lg" className="w-full sm:w-auto">
-                <Link to="/onboarding/journey">Start your first Journey</Link>
-              </PrimaryButton>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-                <Link to="/sample">Explore sample Journey</Link>
-              </Button>
+            <div className="space-y-3">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                <PrimaryButton asChild size="lg" className="w-full sm:w-auto">
+                  <Link to="/onboarding/journey">Start your first Journey</Link>
+                </PrimaryButton>
+                <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Link to="/sample">Explore a sample Journey</Link>
+                </Button>
+              </div>
+              <p className="mb-0 text-ink/65 text-sm">Free. No account required.</p>
             </div>
           </div>
 
@@ -52,9 +64,9 @@ export function LandingPage() {
                       <span className="font-bold text-ink">Practice the F chord transition</span>
                     </p>
                   </div>
-                  <div className="rounded-lg border border-ink/8 bg-ink/[0.02] px-3 py-1.5 text-right">
+                  <div className="shrink-0 rounded-lg border border-ink/8 bg-ink/[0.02] px-3 py-1.5 text-right">
                     <p className="mb-0 font-extrabold text-ink text-lg tabular-nums">43 / 50</p>
-                    <p className="mb-0 font-bold text-[11px] text-ink/50 uppercase tracking-wider">
+                    <p className="mb-0 font-bold text-[11px] text-ink/65 uppercase tracking-wider">
                       pomodoros
                     </p>
                   </div>
@@ -65,7 +77,7 @@ export function LandingPage() {
                     <span className="block font-black text-4xl text-ink tabular-nums tracking-[-0.05em]">
                       25:00
                     </span>
-                    <span className="font-bold text-ink/50 text-xs uppercase tracking-wider">
+                    <span className="font-bold text-ink/65 text-xs uppercase tracking-wider">
                       Focus session
                     </span>
                   </div>
@@ -89,55 +101,75 @@ export function LandingPage() {
               How it works
             </h2>
             <p className="mx-auto max-w-[32rem] text-base text-ink/70">
-              Three simple steps to turn focused work into visible progress.
+              One thing. 25 minutes. Visible progress.
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3 md:gap-8">
-            <div className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
-              <span className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider">
+          <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
+            <li className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
+              <span
+                aria-hidden="true"
+                className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider"
+              >
                 01
               </span>
-              <h3 className="font-extrabold text-ink text-lg tracking-tight">
-                Choose what you want to improve
-              </h3>
+              <h3 className="font-extrabold text-ink text-lg tracking-tight">Choose a Journey</h3>
               <p className="text-ink/70 text-sm leading-relaxed">
-                Create a Journey for any skill, project, or goal you want to master over time.
+                Name something you want to build, learn, or achieve. Then choose one concrete Next
+                step.
               </p>
-            </div>
+            </li>
 
-            <div className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
-              <span className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider">
+            <li className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
+              <span
+                aria-hidden="true"
+                className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider"
+              >
                 02
               </span>
               <h3 className="font-extrabold text-ink text-lg tracking-tight">
-                Focus on the next step
+                Focus for 25 minutes
               </h3>
               <p className="text-ink/70 text-sm leading-relaxed">
-                Work in 25-minute focus sessions with one clear, actionable next step always in
-                view.
+                Start the timer with your Next step in view and work on that one thing.
               </p>
-            </div>
+            </li>
 
-            <div className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
-              <span className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider">
+            <li className="group space-y-3.5 rounded-2xl border border-ink/8 bg-card p-6 shadow-sm transition-all duration-200 hover:border-ink/16 hover:shadow-md sm:p-8">
+              <span
+                aria-hidden="true"
+                className="inline-block rounded-md bg-ink/[0.04] px-2.5 py-1 font-black text-ink/70 text-xs tracking-wider"
+              >
                 03
               </span>
               <h3 className="font-extrabold text-ink text-lg tracking-tight">
-                Watch your focused effort add up
+                See the work add up
               </h3>
               <p className="text-ink/70 text-sm leading-relaxed">
-                Every finished pomodoro fills your visual progress grid, turning effort into visible
-                proof.
+                Every focused minute fills the next tomato. A full 25-minute session completes one,
+                creating a visible record of your effort.
               </p>
-            </div>
-          </div>
+            </li>
+          </ol>
+        </section>
 
-          <div className="mt-12 text-center md:mt-16">
-            <PrimaryButton asChild size="lg">
-              <Link to="/onboarding/journey">Start your first Journey</Link>
-            </PrimaryButton>
-          </div>
+        <section
+          aria-labelledby="final-cta-title"
+          className="rounded-2xl border border-ink/8 bg-card px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12"
+        >
+          <h2
+            id="final-cta-title"
+            className="mx-auto mb-3 max-w-[24ch] font-extrabold text-3xl text-ink tracking-[-0.03em] sm:text-4xl"
+          >
+            Your progress starts with one Journey
+          </h2>
+          <p className="mx-auto mb-6 max-w-[34rem] text-base text-ink/70 leading-relaxed">
+            Choose something that matters and give it your next 25 focused minutes.
+          </p>
+          <PrimaryButton asChild size="lg" className="w-full sm:w-auto">
+            <Link to="/onboarding/journey">Start your first Journey</Link>
+          </PrimaryButton>
+          <p className="mt-3 mb-0 text-ink/65 text-sm">Free. No account required.</p>
         </section>
       </div>
     </PublicLayout>

@@ -61,12 +61,15 @@ describe('OnboardingChooseTarget', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Choose a focus target',
+        name: 'How far do you want to take it?',
       })
     ).toBeTruthy();
     expect(screen.getByText('3 of 4')).toBeTruthy();
     expect(screen.getAllByText('Learn guitar').length).toBeGreaterThan(0);
-    expect(screen.getByText('You can change it later.')).toBeTruthy();
+    expect(
+      screen.getByText('Choose a focused-time target. You can change it anytime.')
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose a Next step' })).toBeTruthy();
     expect(document.querySelector('aside')).toBeNull();
     expect(document.querySelectorAll('[data-pomodoro-tomato]')).toHaveLength(0);
 
@@ -103,7 +106,7 @@ describe('OnboardingChooseTarget', () => {
 
     const router = await renderTarget(createState(baseDraft));
     fireEvent.click(await screen.findByRole('radio', { name: /25 hours/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a Next step' }));
     expect(screen.getByRole('button', { name: 'Saving…' }).hasAttribute('disabled')).toBe(true);
 
     await waitFor(() => {
@@ -119,7 +122,7 @@ describe('OnboardingChooseTarget', () => {
   it('saves the 10,000-hour preset as 600,000 focused minutes', async () => {
     const router = await renderTarget(createState(baseDraft));
     fireEvent.click(await screen.findByRole('radio', { name: /10,000 hours/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a Next step' }));
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/onboarding/next-step');
@@ -156,7 +159,7 @@ describe('OnboardingChooseTarget', () => {
     expect(screen.getByRole('alert').textContent).toContain('1 to 10,000 hours');
 
     fireEvent.change(hoursInput, { target: { value: '12.5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a Next step' }));
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/onboarding/next-step');

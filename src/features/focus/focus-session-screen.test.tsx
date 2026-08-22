@@ -253,15 +253,15 @@ describe('Timer Setup', () => {
   it('renders the distraction-free ready state with the latest Journey and 25 minutes selected', async () => {
     await renderFocus(createSeedAppState());
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Start a focus session' })
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ready to focus?' })).toBeTruthy();
+    expect(screen.getByText('Your Next step is set. Choose a duration and begin.')).toBeTruthy();
     expect(screen.getAllByText('Learn guitar').length).toBeGreaterThan(0);
     expect(screen.getByText('Practice the F chord transition')).toBeTruthy();
     expect((screen.getByRole('radio', { name: /25/ }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/1 Pomodoro is 25 focused minutes/i)).toBeTruthy();
+    expect(screen.getByText(/Every 25 focused minutes fills one Pomodoro/i)).toBeTruthy();
+    expect(screen.getByText(/This session adds 25 focused minutes to Learn guitar/i)).toBeTruthy();
     expect(screen.queryByText(/pomodoro block/i)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Start focus session' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start 25 minutes' })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Change Journey' }).getAttribute('aria-haspopup')
     ).toBe('dialog');
@@ -384,7 +384,7 @@ describe('Timer Setup', () => {
     );
 
     await renderFocus(state);
-    fireEvent.click(await screen.findByRole('button', { name: 'Start focus session' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start 37 minutes' }));
 
     expect(await screen.findByRole('heading', { name: '37:00' })).toBeTruthy();
     const saved = readSavedState();
@@ -439,7 +439,7 @@ describe('Timer Setup', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Minutes' }), {
       target: { value: '40' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Start focus session' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start 40 minutes' }));
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
@@ -508,10 +508,16 @@ describe('Timer Setup', () => {
     fireEvent.blur(input);
     expect(screen.getByRole('alert').textContent).toContain('5 to 240');
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Start focus' })).toHaveProperty('disabled', true);
+    expect(screen.getByText('Enter a valid duration to preview this session.')).toBeTruthy();
 
     fireEvent.change(input, { target: { value: '5' } });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(input.getAttribute('aria-invalid')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Start 5 minutes' })).toHaveProperty(
+      'disabled',
+      false
+    );
     expect(screen.getByRole('img', { name: 'Pomodoro preview: 20% filled' })).toHaveProperty(
       'dataset.fillPercent',
       '20'
@@ -521,13 +527,13 @@ describe('Timer Setup', () => {
   it('persists one running session and restores the active state after repeated Start clicks', async () => {
     const startFocusSession = vi.spyOn(appRepository, 'startFocusSession');
     await renderFocus(createSeedAppState());
-    const start = await screen.findByRole('button', { name: 'Start focus session' });
+    const start = await screen.findByRole('button', { name: 'Start 25 minutes' });
 
     fireEvent.click(start);
     fireEvent.click(start);
 
     expect(await screen.findByRole('heading', { name: '25:00' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start focus session' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start 25 minutes' })).toBeNull();
     expect(startFocusSession).toHaveBeenCalledTimes(1);
 
     const state = readSavedState();
@@ -556,16 +562,16 @@ describe('Timer Setup', () => {
     });
     await renderFocus(createSeedAppState());
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start focus session' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start 25 minutes' }));
 
     expect(
       await screen.findByText(
         "We couldn't start your focus session. Nothing was recorded. Try again."
       )
     ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Start focus session' }).hasAttribute('disabled')
-    ).toBe(false);
+    expect(screen.getByRole('button', { name: 'Start 25 minutes' }).hasAttribute('disabled')).toBe(
+      false
+    );
     expect(readSavedState().activeTimer).toBeNull();
   });
 
@@ -579,7 +585,7 @@ describe('Timer Setup', () => {
     expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Finish early' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel session' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start focus session' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start 25 minutes' })).toBeNull();
   });
 });
 
@@ -810,7 +816,7 @@ describe('Running Focus Timer', () => {
       earnedAt: expect.any(String),
     });
     expect(
-      await screen.findByRole('heading', { level: 1, name: '2 pomodoros complete.' })
+      await screen.findByRole('heading', { level: 1, name: '2 Pomodoros added.' })
     ).toBeTruthy();
 
     const viewMilestone = screen.getByRole('link', { name: /View milestone/ });
@@ -943,15 +949,13 @@ describe('Paused Focus Timer', () => {
 
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel session' }));
-    expect(await screen.findByRole('heading', { name: 'Start a focus session' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Ready to focus?' })).toBeTruthy();
     expect(await screen.findByRole('status')).toHaveProperty(
       'textContent',
       'Focus session cancelled. No progress was added.'
     );
     await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByRole('heading', { name: 'Start a focus session' })
-      );
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ready to focus?' }));
     });
     expect(cancel).toHaveBeenCalledTimes(1);
     const saved = readSavedState();

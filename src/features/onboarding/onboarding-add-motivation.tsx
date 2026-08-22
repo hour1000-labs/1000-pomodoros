@@ -15,6 +15,7 @@ import { OnboardingLayout } from './components/onboarding-layout';
 
 const REASON_MAX_LENGTH = 240;
 const REASON_COUNT_THRESHOLD = 180;
+const GENERAL_REASON_PLACEHOLDER = 'I want to…';
 const LEARN_GUITAR_SAMPLE_REASON = 'I want to play my favorite songs confidently.';
 type SaveAction = 'back' | 'skip' | 'continue';
 
@@ -25,7 +26,9 @@ function MotivationForm({ draft }: { draft: OnboardingDraft }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const showCharacterCount = reason.length > REASON_COUNT_THRESHOLD;
   const sampleReason =
-    draft.journeyName.toLocaleLowerCase() === 'learn guitar' ? LEARN_GUITAR_SAMPLE_REASON : '';
+    draft.journeyName.trim().toLocaleLowerCase() === 'learn guitar'
+      ? LEARN_GUITAR_SAMPLE_REASON
+      : GENERAL_REASON_PLACEHOLDER;
 
   async function saveAndNavigate(
     nextReason: string,
@@ -71,16 +74,17 @@ function MotivationForm({ draft }: { draft: OnboardingDraft }) {
             {draft.journeyName}
           </p>
 
-          <h1 className="mb-7 max-w-[13ch] font-extrabold text-4xl text-ink leading-[1.06] tracking-[-0.04em] sm:text-5xl">
-            Why does it matter?
+          <h1 className="mb-3 max-w-[13ch] font-extrabold text-4xl text-ink leading-[1.06] tracking-[-0.04em] sm:text-5xl">
+            Why does this Journey matter?
           </h1>
+          <p className="mb-7 text-base text-ink/65">One sentence is enough.</p>
 
           <form noValidate onSubmit={handleSubmit}>
             <label
               className="mb-2 flex items-center justify-between gap-4 font-bold text-sm"
               htmlFor="journey-reason"
             >
-              <span>Reason</span>
+              <span>Your reason</span>
               <span className="font-medium text-ink/60 text-xs">Optional</span>
             </label>
             <Textarea
@@ -137,7 +141,7 @@ function MotivationForm({ draft }: { draft: OnboardingDraft }) {
                 className="col-span-2 w-full sm:w-auto sm:min-w-36"
                 disabled={pendingAction !== null}
               >
-                {pendingAction === 'continue' ? 'Saving…' : 'Continue'}
+                {pendingAction === 'continue' ? 'Saving…' : 'Choose a target'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>
             </div>

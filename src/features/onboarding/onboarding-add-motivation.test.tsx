@@ -60,18 +60,20 @@ describe('OnboardingAddMotivation', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Why does it matter?',
+        name: 'Why does this Journey matter?',
       })
     ).toBeTruthy();
+    expect(screen.getByText('One sentence is enough.')).toBeTruthy();
     expect(screen.getByText('2 of 4')).toBeTruthy();
     expect(screen.getAllByText('Learn guitar').length).toBeGreaterThan(0);
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(document.querySelector('aside')).toBeNull();
     expect(document.querySelectorAll('[data-pomodoro-tomato]')).toHaveLength(0);
 
-    const reason = screen.getByRole('textbox', { name: /Reason/i });
+    const reason = screen.getByRole('textbox', { name: /Your reason/i });
     expect(screen.getAllByRole('textbox')).toHaveLength(1);
     expect((reason as HTMLTextAreaElement).value).toBe(sampleReason);
+    expect((reason as HTMLTextAreaElement).placeholder).toBe(sampleReason);
     expect((reason as HTMLTextAreaElement).maxLength).toBe(240);
     expect(screen.getByText('Optional')).toBeTruthy();
   });
@@ -85,10 +87,10 @@ describe('OnboardingAddMotivation', () => {
   });
 
   it('shows the character count only after 180 characters through the 240 limit', async () => {
-    await renderMotivation(createState(baseDraft));
-    const reason = await screen.findByRole('textbox', { name: /Reason/i });
+    await renderMotivation(createState({ ...baseDraft, journeyName: 'Build my SaaS' }));
+    const reason = await screen.findByRole('textbox', { name: /Your reason/i });
 
-    expect((reason as HTMLTextAreaElement).placeholder).toBe(sampleReason);
+    expect((reason as HTMLTextAreaElement).placeholder).toBe('I want to…');
     fireEvent.change(reason, { target: { value: 'a'.repeat(180) } });
     expect(screen.queryByText('180 / 240')).toBeNull();
 
@@ -102,10 +104,10 @@ describe('OnboardingAddMotivation', () => {
 
   it('saves the reason and preserves the draft before continuing to target selection', async () => {
     const router = await renderMotivation(createState(baseDraft));
-    const reason = await screen.findByRole('textbox', { name: /Reason/i });
+    const reason = await screen.findByRole('textbox', { name: /Your reason/i });
 
     fireEvent.change(reason, { target: { value: 'Play songs with my family.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a target' }));
     expect(screen.getByRole('button', { name: 'Saving…' }).hasAttribute('disabled')).toBe(true);
 
     await waitFor(() => {
@@ -131,7 +133,7 @@ describe('OnboardingAddMotivation', () => {
 
   it('saves current text before going Back and restores it on return', async () => {
     const router = await renderMotivation(createState(baseDraft));
-    const reason = await screen.findByRole('textbox', { name: /Reason/i });
+    const reason = await screen.findByRole('textbox', { name: /Your reason/i });
 
     fireEvent.change(reason, { target: { value: 'Keep learning something difficult.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
@@ -142,7 +144,7 @@ describe('OnboardingAddMotivation', () => {
     expect(readSavedState().onboardingDraft?.reason).toBe('Keep learning something difficult.');
 
     await router.navigate({ to: '/onboarding/motivation' });
-    const restoredReason = await screen.findByRole('textbox', { name: /Reason/i });
+    const restoredReason = await screen.findByRole('textbox', { name: /Your reason/i });
     expect((restoredReason as HTMLTextAreaElement).value).toBe(
       'Keep learning something difficult.'
     );

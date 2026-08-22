@@ -16,7 +16,7 @@ import { appRepository } from '@/lib/repository';
 
 import { OnboardingLayout } from './components/onboarding-layout';
 
-const journeyExamples = ['Learn Spanish', 'Build my portfolio', 'Improve at chess'];
+const journeyExamples = ['Build my SaaS', 'Write my novel', 'Get my first developer job'];
 
 function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boolean }) {
   const savedDraft = startFresh ? null : state.onboardingDraft;
@@ -116,10 +116,11 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
           </div>
 
           <h1 className="mb-4 max-w-[15ch] font-extrabold text-4xl text-ink leading-[1.06] tracking-[-0.04em] sm:text-5xl">
-            {startFresh ? 'Name your next Journey' : 'Name your first Journey'}
+            What do you want to make progress on?
           </h1>
           <p className="mb-8 max-w-[58ch] text-base text-ink/65 leading-relaxed sm:text-lg">
-            Track focused work, one pomodoro at a time.
+            Create a Journey for something you want to build, learn, or achieve. You can rename it
+            anytime.
           </p>
 
           <form noValidate onSubmit={handleSubmit}>
@@ -130,7 +131,7 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
               id="journey-name"
               name="journeyName"
               value={journeyName}
-              placeholder="Learn guitar"
+              placeholder="Learn Japanese"
               autoComplete="off"
               autoFocus={savedDraft?.journeyName.trim().length === 0 || savedDraft === null}
               aria-describedby={showValidation ? 'journey-name-error' : undefined}
@@ -186,7 +187,7 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
                 className="min-w-36"
                 disabled={journeyName.trim().length === 0 || isSaving}
               >
-                {isSaving ? 'Saving…' : 'Continue'}
+                {isSaving ? 'Saving…' : 'Choose this Journey'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>
             </div>

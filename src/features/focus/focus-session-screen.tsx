@@ -783,8 +783,14 @@ function DurationOption({
   );
 }
 
-function ProgressPreview({ minutes, journeyName }: { minutes: number; journeyName: string }) {
-  const previewMinutes = Math.min(minutes, MINUTES_PER_POMODORO);
+function ProgressPreview({
+  minutes,
+  journeyName,
+}: {
+  minutes: number | null;
+  journeyName: string;
+}) {
+  const previewMinutes = Math.min(minutes ?? 0, MINUTES_PER_POMODORO);
   const isComplete = previewMinutes === MINUTES_PER_POMODORO;
 
   return (
@@ -798,8 +804,10 @@ function ProgressPreview({ minutes, journeyName }: { minutes: number; journeyNam
         className="size-6 min-h-6 min-w-6"
       />
       <p className="mb-0 min-w-0 text-ink/65 text-xs leading-relaxed [overflow-wrap:anywhere]">
-        <span className="font-bold text-ink">1 Pomodoro is 25 focused minutes.</span> This session
-        adds {minutes} focused minutes to {journeyName}.
+        <span className="font-bold text-ink">Every 25 focused minutes fills one Pomodoro.</span>{' '}
+        {minutes === null
+          ? 'Enter a valid duration to preview this session.'
+          : `This session adds ${minutes} focused minutes to ${journeyName}.`}
       </p>
     </div>
   );
@@ -857,6 +865,7 @@ function TimerSetup({
         : null
       : Number(durationChoice);
   const visibleCustomError = durationChoice === 'custom' && customTouched ? customError : null;
+  const startLabel = selectedMinutes === null ? 'Start focus' : `Start ${selectedMinutes} minutes`;
 
   function chooseJourney(selectedJourney: Journey) {
     const selectedNextStep = getSelectableNextSteps(state, selectedJourney.id).find(
@@ -930,10 +939,10 @@ function TimerSetup({
             tabIndex={announcement ? -1 : undefined}
             className="mb-2 font-bold text-3xl leading-tight tracking-[-0.035em] sm:text-4xl [@media(max-height:680px)]:text-2xl"
           >
-            Start a focus session
+            Ready to focus?
           </h1>
           <p className="mb-0 text-ink/60 text-sm sm:text-base [@media(max-height:620px)]:hidden">
-            Choose what to work on and for how long.
+            Your Next step is set. Choose a duration and begin.
           </p>
         </header>
 
@@ -1077,7 +1086,7 @@ function TimerSetup({
           ) : null}
 
           <div className="mt-4 [@media(max-height:680px)]:mt-2">
-            <ProgressPreview minutes={selectedMinutes ?? 25} journeyName={journey.name} />
+            <ProgressPreview minutes={selectedMinutes} journeyName={journey.name} />
           </div>
 
           {saveError ? (
@@ -1092,7 +1101,7 @@ function TimerSetup({
             disabled={isStarting || selectedMinutes === null || nextStep === null}
           >
             {isStarting ? <Clock3 aria-hidden="true" /> : <Play aria-hidden="true" />}
-            {isStarting ? 'Starting session…' : 'Start focus session'}
+            {isStarting ? 'Starting session…' : startLabel}
           </PrimaryButton>
           {announcement ? (
             <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">

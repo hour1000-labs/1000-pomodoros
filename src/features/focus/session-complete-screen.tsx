@@ -28,6 +28,7 @@ export interface SessionCompletionContext {
   nextStep: NextStep;
   focusedMinutes: number;
   previousFocusedMinutes: number;
+  focusedMinutesAfterSession: number;
   earnedPomodoros: number;
   totalPomodoros: number;
   milestoneLabel: string;
@@ -178,6 +179,7 @@ export function resolveSessionCompletion(
     nextStep,
     focusedMinutes: progress.focusedMinutes,
     previousFocusedMinutes,
+    focusedMinutesAfterSession,
     earnedPomodoros: session.focusedMinutes / POMODORO_MINUTES,
     totalPomodoros: progress.totalPomodoros,
     milestoneLabel: displayedMilestone?.name ?? 'Journey target',
@@ -237,7 +239,11 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const earnedPomodoros = formatPomodoroCount(context.earnedPomodoros);
-  const pomodoroLabel = context.earnedPomodoros === 1 ? 'pomodoro' : 'pomodoros';
+  const pomodoroLabel = context.earnedPomodoros === 1 ? 'Pomodoro' : 'Pomodoros';
+  const completedFirstPomodoro =
+    context.previousFocusedMinutes < POMODORO_MINUTES &&
+    context.focusedMinutesAfterSession >= POMODORO_MINUTES;
+  const journeyTargetPomodoros = context.journey.targetMinutes / POMODORO_MINUTES;
   const remainingMinutes = Math.max(0, context.milestoneTargetMinutes - context.focusedMinutes);
   const streakFeedback = formatSessionStreakFeedback(context.streakImpact);
 
@@ -276,15 +282,19 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
               className="mb-4 max-w-[11ch] font-bold text-[clamp(2.75rem,12vw,5rem)] leading-none tracking-[-0.055em] [overflow-wrap:normal]"
               id="session-complete-title"
             >
-              {earnedPomodoros} {pomodoroLabel} complete.
+              {completedFirstPomodoro
+                ? 'Your first Pomodoro is in.'
+                : `${earnedPomodoros} ${pomodoroLabel} added.`}
             </h1>
-            <p className="mb-8 max-w-[38rem] text-base text-ink/60 leading-relaxed [overflow-wrap:anywhere] sm:text-lg">
-              Added{' '}
-              <strong className="text-ink">
-                {formatFocusedDuration(context.session.focusedMinutes)}
-              </strong>{' '}
-              of focused time to {context.journey.name}.
-            </p>
+            <div className="mb-8 max-w-[38rem] text-base text-ink/60 leading-relaxed [overflow-wrap:anywhere] sm:text-lg">
+              <p className="mb-1">
+                {formatPomodoroCount(context.totalPomodoros)} of{' '}
+                {formatPomodoroCount(journeyTargetPomodoros)} Pomodoros for {context.journey.name}.
+              </p>
+              <p className="mb-0">
+                {formatFocusedDuration(context.session.focusedMinutes)} of focused time recorded.
+              </p>
+            </div>
 
             {streakFeedback ? (
               <p className="-mt-4 mb-8 font-bold text-ink/65 text-sm">{streakFeedback}</p>
@@ -311,7 +321,7 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
                   </Link>
                 ) : (
                   <Link to="/journeys/$journeyId" params={{ journeyId: context.journey.id }}>
-                    View progress
+                    View Journey
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 )}
@@ -324,7 +334,7 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
                     nextStepId: context.nextStep.id,
                   }}
                 >
-                  Start another pomodoro
+                  Focus again
                   <Plus aria-hidden="true" />
                 </Link>
               </Button>
@@ -451,7 +461,8 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
         </div>
 
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          Focus session complete. {earnedPomodoros} {pomodoroLabel} added to {context.journey.name}.
+          Focus session complete. {earnedPomodoros} {pomodoroLabel.toLowerCase()} added to{' '}
+          {context.journey.name}.
         </p>
       </div>
     </FocusLayout>

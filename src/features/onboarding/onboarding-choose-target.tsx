@@ -76,9 +76,11 @@ function TargetForm({ draft }: { draft: OnboardingDraft }) {
           </p>
 
           <h1 className="mb-3 max-w-[14ch] font-extrabold text-4xl text-ink leading-[1.06] tracking-[-0.04em] sm:text-5xl">
-            Choose a focus target
+            How far do you want to take it?
           </h1>
-          <p className="mb-7 text-base text-ink/65">You can change it later.</p>
+          <p className="mb-7 text-base text-ink/65">
+            Choose a focused-time target. You can change it anytime.
+          </p>
 
           <form noValidate onSubmit={handleSubmit}>
             <TargetPicker
@@ -112,7 +114,7 @@ function TargetForm({ draft }: { draft: OnboardingDraft }) {
                 </Link>
               </Button>
               <PrimaryButton type="submit" className="min-w-36" disabled={isSaving}>
-                {isSaving ? 'Saving…' : 'Continue'}
+                {isSaving ? 'Saving…' : 'Choose a Next step'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>
             </div>

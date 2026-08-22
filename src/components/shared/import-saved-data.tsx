@@ -160,19 +160,16 @@ export function ImportSavedData({
           onClick={() => fileInputRef.current?.click()}
           disabled={isReading}
           aria-label={compact ? 'Import saved progress' : undefined}
-          className={cn(compact ? 'px-2 text-ink/65 sm:px-3' : 'w-full sm:w-auto')}
-        >
-          <FileUp aria-hidden="true" />
-          {compact ? (
-            <>
-              <span className="sm:hidden">Import</span>
-              <span className="hidden sm:inline">Import saved progress</span>
-            </>
-          ) : isReading ? (
-            'Reading backup…'
-          ) : (
-            'Choose backup to import'
+          className={cn(
+            compact ? 'px-2 text-ink/65 text-xs sm:px-3 sm:text-sm' : 'w-full sm:w-auto'
           )}
+        >
+          <FileUp aria-hidden="true" className={compact ? 'hidden sm:block' : undefined} />
+          {compact
+            ? 'Import saved progress'
+            : isReading
+              ? 'Reading backup…'
+              : 'Choose backup to import'}
         </Button>
       )}
       <input

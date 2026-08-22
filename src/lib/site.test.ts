@@ -18,7 +18,9 @@ describe('site identity', () => {
   it('keeps the public identity and canonical share URL together', () => {
     expect(SITE_NAME).toBe('1000 Pomodoros');
     expect(SITE_TITLE).toBe('1000 Pomodoros — Visual Progress Tracker');
-    expect(SITE_DESCRIPTION).toBe('Track focused work, one pomodoro at a time.');
+    expect(SITE_DESCRIPTION).toBe(
+      'Choose one clear Next step, focus for 25 minutes, and build visible progress toward a meaningful goal.'
+    );
     expect(SITE_URL).toBe('https://hour1000-labs.github.io/1000-pomodoros/');
     expect(SITE_SOCIAL_IMAGE_URL).toBe(`${SITE_URL}og-image.png`);
   });
@@ -37,11 +39,13 @@ describe('site identity', () => {
         { title: SITE_TITLE },
         { name: 'description', content: SITE_DESCRIPTION },
         { name: 'robots', content: 'index, follow' },
+        { property: 'og:description', content: SITE_DESCRIPTION },
         { property: 'og:url', content: SITE_URL },
         { property: 'og:image', content: SITE_SOCIAL_IMAGE_URL },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
         { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:description', content: SITE_DESCRIPTION },
       ])
     );
     expect(landingHead?.links).toContainEqual({ rel: 'canonical', href: SITE_URL });

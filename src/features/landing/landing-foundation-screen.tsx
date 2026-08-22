@@ -13,8 +13,8 @@ export function LandingFoundationScreen() {
     <PublicLayout>
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,0.8fr)_minmax(24rem,1.2fr)] md:gap-16">
         <ScreenHeader
-          title="Track focused work, one pomodoro at a time"
-          description="Choose a Journey, start a Focus session, and see your progress grow."
+          title="Turn focused work into visible progress"
+          description="Choose something that matters. Focus on one clear Next step for 25 minutes, then watch every session build toward it."
           actions={
             <PrimaryButton asChild>
               <Link to="/onboarding/journey">Start your first Journey</Link>

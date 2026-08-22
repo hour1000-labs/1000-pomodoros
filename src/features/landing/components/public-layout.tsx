@@ -15,7 +15,7 @@ export function PublicLayout({
   return (
     <div className="min-h-dvh bg-paper text-ink selection:bg-ink selection:text-paper">
       <header className="sticky top-0 z-30 border-ink/8 border-b bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-content items-center justify-between gap-4 px-gutter-mobile py-3.5 md:px-gutter-desktop">
+        <div className="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-3 px-gutter-mobile py-3.5 md:px-gutter-desktop">
           <BrandMark />
           {headerAction}
         </div>

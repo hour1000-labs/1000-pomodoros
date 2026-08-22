@@ -57,24 +57,29 @@ describe('LandingPage', () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        'Complete 25-minute pomodoros, build skills, and watch every hour you invest add up to long-term mastery.'
+        'Choose something that matters. Focus on one clear Next step for 25 minutes, then watch every session build toward it.'
       )
     ).toBeTruthy();
 
-    // Primary CTA buttons (Hero and Explanation section)
+    // Repeated conversion actions use one CTA family and the same destination.
+    expect(screen.getByRole('link', { name: 'Start a Journey' }).getAttribute('href')).toBe(
+      '/onboarding/journey'
+    );
     const onboardingLinks = screen.getAllByRole('link', {
       name: 'Start your first Journey',
     });
-    expect(onboardingLinks.length).toBeGreaterThanOrEqual(1);
+    expect(onboardingLinks).toHaveLength(2);
     expect(
       onboardingLinks.every((link) => link.getAttribute('href') === '/onboarding/journey')
     ).toBe(true);
+    expect(screen.getAllByText('Free. No account required.')).toHaveLength(2);
 
     // Secondary action & header import
-    expect(screen.getByRole('link', { name: 'Explore sample Journey' }).getAttribute('href')).toBe(
-      '/sample'
-    );
-    expect(screen.getByRole('button', { name: 'Import saved progress' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Explore a sample Journey' }).getAttribute('href')
+    ).toBe('/sample');
+    const importButton = screen.getByRole('button', { name: 'Import saved progress' });
+    expect(importButton.textContent).toContain('Import saved progress');
     expect(screen.queryByRole('button', { name: /Export/ })).toBeNull();
 
     // Embedded Product Preview Frame checks
@@ -85,12 +90,32 @@ describe('LandingPage', () => {
 
     // 3-step Core Loop explanation checks
     expect(screen.getByRole('heading', { level: 2, name: 'How it works' })).toBeTruthy();
+    expect(screen.getByText('One thing. 25 minutes. Visible progress.')).toBeTruthy();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByRole('heading', { level: 3, name: 'Choose a Journey' })).toBeTruthy();
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Choose what you want to improve' })
+      screen.getByText(
+        'Name something you want to build, learn, or achieve. Then choose one concrete Next step.'
+      )
     ).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 3, name: 'Focus on the next step' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Focus for 25 minutes' })).toBeTruthy();
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Watch your focused effort add up' })
+      screen.getByText('Start the timer with your Next step in view and work on that one thing.')
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'See the work add up' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Every focused minute fills the next tomato. A full 25-minute session completes one, creating a visible record of your effort.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Your progress starts with one Journey',
+      })
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Choose something that matters and give it your next 25 focused minutes.')
     ).toBeTruthy();
   });
 
@@ -119,7 +144,7 @@ describe('LandingPage', () => {
 
     // Main page H1 is "Turn focused work into visible progress", not "Learn guitar"
     expect(screen.queryByRole('heading', { level: 1, name: 'Learn guitar' })).toBeNull();
-    fireEvent.click(screen.getByRole('link', { name: 'Explore sample Journey' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample Journey' }));
 
     // Navigates to /sample where H1 is "Learn guitar"
     expect(await screen.findByRole('heading', { level: 1, name: 'Learn guitar' })).toBeTruthy();

@@ -17,6 +17,8 @@ import { OnboardingLayout } from './components/onboarding-layout';
 const FIRST_MILESTONE_POMODOROS = 10;
 const MINUTES_PER_POMODORO = 25;
 const LEARN_GUITAR_SAMPLE_STEP = 'Practice the F chord transition';
+type CompletionDestination = { journeyId: string; nextStepId: string };
+
 function getInitialNextStep(draft: OnboardingDraft) {
   if (draft.nextStepTitle.length > 0) return draft.nextStepTitle;
   return draft.journeyName.trim().toLocaleLowerCase() === 'learn guitar'
@@ -75,7 +77,7 @@ function NextStepForm({
   onCompletionFailure,
 }: {
   draft: OnboardingDraft;
-  onCompletionStart: () => void;
+  onCompletionStart: (destination: CompletionDestination) => void;
   onCompletionFailure: () => void;
 }) {
   const navigate = useNavigate({ from: '/onboarding/next-step' });
@@ -117,7 +119,6 @@ function NextStepForm({
     if (nextStepError !== null || submissionInFlight.current) return;
 
     submissionInFlight.current = true;
-    onCompletionStart();
     setPendingAction('submit');
     await Promise.resolve();
     const completedAt = new Date().toISOString();
@@ -126,10 +127,12 @@ function NextStepForm({
       nextStepTitle,
       completedAt
     );
+    const destination = { journeyId: journey.id, nextStepId: nextStep.id };
+    onCompletionStart(destination);
     const result = appRepository.finishOnboarding(journey, nextStep, milestone);
 
     if (result.status === 'saved') {
-      void navigate({ to: '/home', replace: true });
+      void navigate({ to: '/focus', search: destination, replace: true });
       return;
     }
 
@@ -153,7 +156,7 @@ function NextStepForm({
           </p>
 
           <h1 className="mb-7 max-w-[14ch] font-extrabold text-4xl text-ink leading-[1.06] tracking-[-0.04em] sm:text-5xl">
-            Add your first Next step
+            What will you focus on first?
           </h1>
 
           <form noValidate onSubmit={handleSubmit}>
@@ -164,6 +167,7 @@ function NextStepForm({
               id="first-next-step"
               name="nextStep"
               value={nextStepTitle}
+              placeholder="Draft the landing page hero"
               maxLength={NEXT_STEP_MAX_LENGTH}
               autoComplete="off"
               aria-describedby={
@@ -183,7 +187,7 @@ function NextStepForm({
               className="mt-2 mb-0 text-ink/60 text-sm leading-relaxed"
               id="first-next-step-helper"
             >
-              Choose one action for your first Focus session.
+              Choose one concrete action you can make progress on in 25 minutes.
             </p>
             {showNextStepError ? (
               <p
@@ -206,7 +210,7 @@ function NextStepForm({
                 className="w-full sm:w-auto sm:min-w-48"
                 disabled={pendingAction !== null}
               >
-                {pendingAction === 'submit' ? 'Creating Journey…' : 'Create Journey'}
+                {pendingAction === 'submit' ? 'Starting focus…' : 'Start my first focus'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>
             </div>
@@ -229,7 +233,7 @@ function NextStepForm({
 }
 
 export function OnboardingAddNextStep() {
-  const completionInFlight = useRef(false);
+  const completionDestination = useRef<CompletionDestination | null>(null);
   const hydration = useAppState();
 
   if (hydration.status === 'loading') {
@@ -252,8 +256,8 @@ export function OnboardingAddNextStep() {
     hydration.state.onboardingDraft === null ||
     hydration.state.onboardingDraft.journeyName.trim().length === 0
   ) {
-    if (completionInFlight.current && hydration.state.lastActiveJourneyId !== null) {
-      return <Navigate to="/home" replace />;
+    if (completionDestination.current !== null) {
+      return <Navigate to="/focus" search={completionDestination.current} replace />;
     }
 
     return <Navigate to="/onboarding/journey" replace />;
@@ -262,11 +266,11 @@ export function OnboardingAddNextStep() {
   return (
     <NextStepForm
       draft={hydration.state.onboardingDraft}
-      onCompletionStart={() => {
-        completionInFlight.current = true;
+      onCompletionStart={(destination) => {
+        completionDestination.current = destination;
       }}
       onCompletionFailure={() => {
-        completionInFlight.current = false;
+        completionDestination.current = null;
       }}
     />
   );
