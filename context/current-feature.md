@@ -1,78 +1,42 @@
-# Current Feature: Conversion copy system
+# Current Feature: <feature name>
 
-Apply a cohesive, research-informed conversion story across the public landing page, four-step Journey onboarding, first focus setup, and session completion.
+<!-- One-sentence description of the feature or fix -->
 
 ## Status
 
-Ready to Commit
+<!-- Not Started | In Progress | Ready to Commit -->
+
+Not Started
 
 ## Goal
 
-Move an ambitious new user from curiosity to a first focused session, then make the resulting Journey progress concrete enough that continuing feels natural.
+<!-- User-visible outcome of the feature -->
+
 
 ## Acceptance Criteria
 
-- [x] A Journey-free visitor at `/` sees the outcome-led promise “Turn focused work into visible progress,” a concise explanation of the one-Next-step/25-minute/visible-progress loop, and an accurate product preview.
-- [x] The landing navigation, hero, and final conversion section use the same plain “Start … Journey” CTA family; the hero and final CTA include the truthful reassurance “Free. No account required.”
-- [x] “Start your first Journey” remains the dominant landing action and routes to `/onboarding/journey`; the sample Journey and saved-progress import remain clearly secondary, working paths.
-- [x] The three-step explanation uses action-result copy with no em dashes: choose a Journey and concrete Next step, focus on it for 25 minutes, then see focused minutes fill tomatoes into a durable record.
-- [x] Onboarding retains its implemented four-screen order—Journey, motivation, focused-time target, Next step—and each screen asks one clear question, uses a concrete label/example, and replaces generic “Continue” with a destination-specific action.
-- [x] Onboarding stays lightweight and honest: the motivation remains optional, the numeric focused-time target remains editable, no unsupported written-goal field is invented, and the Next step is framed as one action for the first 25 minutes.
-- [x] Completing the final onboarding step atomically creates the Journey, current Next step, and first milestone, then replace-navigates to `/focus` with that Journey and Next step selected; it does not stop on Home or add a separate Journey Ready route.
-- [x] Focus setup confirms the selected Journey and Next step, uses the calm “Ready to focus?” framing, and names the selected commitment in the primary CTA as “Start {duration} minutes” while preserving duration validation, restoration, and active-session safeguards.
-- [x] Session completion treats the first full Pomodoro as a restrained first win, shows the exact total against the user’s full Journey target, keeps the nearest milestone visible, and offers “View Journey” (or “View milestone”) plus the secondary “Focus again” action.
-- [x] All copy stays factual and original: it makes no productivity guarantee, borrows no distinctive competitor wording or testimonial, and claims no notification blocking, distraction capture, enforced uninterrupted work, account sync, or break timer.
-- [x] Existing state behavior remains intact outside the deliberate onboarding handoff: saved users replace-redirect to Home, backup import continues to Home, the sample remains explicit/read-only/non-persisting, drafts and validation persist, and repeated submission cannot create duplicates.
-- [x] Public search, social, and install descriptions match the focus-to-visible-progress positioning while preserving the canonical URL, product name, and existing brand assets.
-- [x] Visible mobile labels, loading and pending states, invalid-input fallbacks, and public metadata are intentionally covered by the exact-copy system; no affected source retains obsolete marketing copy.
-- [x] Every affected screen has one obvious primary action, logical headings and labels, visible keyboard focus, WCAG AA contrast, usable touch targets, and no clipping or horizontal overflow at 320px, desktop widths, or a 200%-zoom equivalent.
+<!-- Checklist of testable outcomes -->
+
+- [ ] Criterion 1
 
 ## Plan
 
-1. Audit the implemented funnel and benchmark first-party landing, onboarding, first-action, risk-reduction, and completion patterns from successful productivity, focus, habit, and progress products.
-2. Lock one minimal exact-copy system in `docs/conversion-copy-system.md`, adapted to current capabilities and the real route/data model.
-3. Apply the winning copy to the landing page, onboarding, focus setup, completion experience, and public metadata; restore the specified direct onboarding-to-focus handoff without adding a route.
-4. Update focused regression coverage for exact copy, dynamic durations, target-relative completion progress, and the changed onboarding destination.
-5. Run automated and browser verification across the full new-user funnel, responsive states, keyboard use, import/sample paths, failure handling, and repeat-session completion.
-6. Reconcile the final mobile, loading, pending, invalid-input, metadata, and dormant-fallback labels with the exact-copy source.
+<!-- Implementation steps -->
+
+1. Step 1
 
 ## Verification
 
-- [x] `pnpm check` passes
-- [x] `pnpm exec tsc --noEmit` passes
-- [x] Focused landing, onboarding, focus, completion, and site-identity tests pass
-- [x] `pnpm test` passes
-- [x] `pnpm build` passes
-- [x] `git diff --check` passes
-- [x] Journey-free CTA, sample, import, and saved-user redirect paths are verified in the browser
-- [x] The full four-step onboarding flow creates one Journey and lands on `/focus` with the created Journey and Next step selected
-- [x] First focus setup, start, completion, full-target progress copy, Journey/milestone action, and “Focus again” are verified in the browser
-- [x] 320px mobile, desktop, and 200%-zoom-equivalent layouts are verified with no clipping or horizontal overflow
-- [x] Keyboard order, focus visibility, semantic structure, contrast, and touch targets are verified
-- [x] Final copy is audited against current capabilities and excluded claims
-- [x] No relevant browser console errors or warnings
+- [ ] `pnpm check` passes
+- [ ] `pnpm test` passes
+- [ ] `pnpm build` passes
+- [ ] Affected UI verified in the browser, if applicable
+- [ ] Mobile and desktop verified, if responsive UI changed
+- [ ] No relevant console errors
 
 ## Notes
 
-- The user-supplied conversion brief and article establish the product story: make meaningful focused effort tangible, beginning with one concrete action and one bounded session. Do not reuse the article’s anecdote, endorsement, or distinctive wording.
-- Current first-party patterns were checked across Todoist, Things, Motion, Sunsama, Notion, Forest, Focusmate, Freedom, Streaks, Habitica, Duolingo, Strava, Headspace, Fabulous, Finch, Pomofocus, Session, Flow, Toggl Track, and RescueTime. The shared structure is plain start/try/get CTA language, adjacent risk reduction, one real first artifact, immediate visible state change, and restrained continuation.
-- `docs/conversion-copy-system.md` is the exact-copy source for this feature. It contains only the selected product copy, not competitor notes, alternatives, or borrowed language.
-- Preserve the existing onboarding order because changing question sequence is unnecessary to deliver the copy system. The attached brief’s written-goal concept maps to the existing numeric focused-time target; no new persistence field is in scope.
-- `/focus` is the existing Journey Ready state. Direct navigation there restores the requirement already documented in `context/features/onboarding-add-next-step-spec.md`; a fifth confirmation route would add friction and is explicitly excluded.
-- “Free. No account required.” is factual for the current initial free, local-first product. It does not imply cloud sync or a permanent pricing commitment.
-- Preserve the Obsidian, Chalk Paper, and Vermilion visual language, tomato progress semantics, persistence model, and all unaffected application behavior.
-- Excluded: accounts, pricing changes, break timers, notification controls, distraction capture, testimonials, user counts, analytics, experiments, dependencies, new schema fields, a new Journey Ready route, or a visual redesign.
-- Implementation remains on `codex/feature/focus-first-landing-page-marketing`; the earlier landing-only work in this branch is superseded by this documented full-funnel scope.
-- Automated verification passed: `pnpm check` (158 files), `pnpm exec tsc --noEmit`, focused conversion tests (94 tests), `pnpm test` (40 files, 456 tests), `pnpm build` (client, SSR, and 13 prerendered pages), and `git diff --check`.
-- Production-browser verification passed for the landing CTA and sample, real backup import to Home, saved-user replacement redirect, the complete four-step onboarding handoff with exact created IDs, 25- and 50-minute focus setup, first full completion, full Journey-target copy, nearest milestone, View Journey, and Focus again. The sample remained non-persisting.
-- Responsive and accessibility verification passed at 320×568, 1280×800, and a 640×400 200%-zoom equivalent: no horizontal overflow, clipping, or overlap; logical headings and labels; one dominant action per screen; visible first-tab focus; 44–48px interactive controls; and AA contrast (6.17:1 primary action, 8.39:1 muted body copy).
-- Browser consoles had no relevant errors or warnings. The only warning observed was Chromium's expected autoplay warning in a synthetic no-gesture completion tab; the natural interactive flow and all other checked pages were clean.
-- Independent code and UI reviews reported no actionable findings. Routing, idempotency, validation, target-relative completion, CTA hierarchy, responsive behavior, semantics, and focus visibility matched the documented contract.
-- Final evidence recording was a documentation-only change that cannot affect runtime behavior. `pnpm check` and `git diff --check` were rerun; earlier type, test, build, and browser evidence remains applicable.
-- A fresh exact-copy audit on 2026-08-20 found the core funnel already implemented. This follow-up reopens the feature only to remove the visible mobile “Import” abbreviation, align the dormant landing fallback, and document the intentional loading, pending, invalid-duration, and metadata strings. No route, persistence, or product behavior change is in scope.
-- Test-action revalidation classified the final copy reconciliation as localized behavioral: compact import text and responsive classes changed, while the dormant landing fallback and copy-system documentation were updated without route, persistence, or data-model impact. `pnpm check` (158 files), `pnpm test` (40 files, 456 tests), `pnpm exec tsc --noEmit`, `pnpm build` (13 prerendered pages), and `git diff --check` passed.
-- Fresh production-browser evidence passed at 320×568 and 1280×800: the visible “Import saved progress” label is present, interactive controls remain 44–48px, document width equals viewport width, the landing headline and approved copy render, and console warnings/errors are zero. A prior reload against a still-running preview process produced stale hashed-asset 404s; restarting the preview and rerunning the check resolved that environment-only artifact.
-- Review on 2026-08-22 found no actionable findings. Every acceptance criterion and applicable verification item is checked, and the localized remediation classification plus its revalidation evidence remains valid.
+<!-- Decisions, blockers, and scope changes -->
 
 ## History
 
@@ -356,3 +320,9 @@ Append completed work from earliest to latest using this format:
 - Branch: `codex/feature/award-winning-minimalist-ui-redesign`
 - Summary: Delivered the Manrope-led minimalist visual redesign, final `#C10134` red palette, atmospheric focus treatment, spring interactions, existing mascot alignment, responsive refinements, and added the requested Journey Detail UI reference screenshot.
 - Verification: `pnpm check`, `pnpm test` (40 files, 455 tests), `pnpm build` (client, SSR, 13 prerendered pages), `git diff --check`, WCAG contrast audit, and desktop/mobile browser checks passed.
+
+### 2026-08-22 — Conversion Copy System
+
+- Branch: `codex/feature/focus-first-landing-page-marketing`
+- Summary: Reframed the landing page, onboarding, first focus setup, session completion, and public metadata around one concrete Journey-to-visible-progress story, with a direct onboarding handoff into the first focus session.
+- Verification: `pnpm check` (158 files), `pnpm exec tsc --noEmit`, focused conversion tests (94 tests), `pnpm test` (40 files, 456 tests), `pnpm build` (client, SSR, and 13 prerendered pages), `git diff --check`, and production-browser checks for the complete funnel, import/sample/saved-user paths, accessibility, 320px, desktop, and 200%-zoom-equivalent layouts passed.
