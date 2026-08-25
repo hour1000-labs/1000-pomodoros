@@ -1,65 +1,40 @@
-# Current Feature: Landing Page Action Hierarchy Cleanup
+# Current Feature: <feature name>
 
-Simplify the Journey-free landing page so its sticky header recedes and the hero remains the one obvious place to begin.
+<!-- One-sentence description of the feature or fix -->
 
 ## Status
 
 <!-- Not Started | In Progress | Ready to Commit -->
 
-Ready to Commit
+Not Started
 
 ## Goal
 
 <!-- User-visible outcome of the feature -->
 
-New visitors can understand the product and choose their next action without competing red buttons or a bulky mobile header, while returning visitors can still restore saved progress.
 
 ## Acceptance Criteria
 
-- [x] The sticky landing-page header no longer contains a red onboarding CTA; it contains the existing wordmark and one subdued saved-progress import utility.
-- [x] The hero's `Start your first Journey` action remains the only high-emphasis red CTA above the fold and continues to route to `/onboarding/journey`.
-- [x] The closing `Start your first Journey` CTA remains available after `How it works`, and `Explore a sample Journey` remains a secondary outlined route to `/sample`.
-- [x] `Import saved progress` keeps its existing accessible name and restore behavior, uses a compact narrow-screen presentation, and does not visually compete with the hero CTA.
-- [x] The sticky header remains a single, balanced row without overlap or horizontal overflow at 320px, 375px, tablet, desktop, and 200%-zoom-equivalent widths; all controls retain visible focus and at least a 44px target.
-- [x] Landing copy, the Learn guitar product preview, earned tomato styling, first-visit routing, saved-user redirect, sample isolation, and onboarding/import destinations remain unchanged.
-- [x] Landing-page tests cover the simplified CTA hierarchy, retained destinations, accessible import utility, and preserved restore flow.
+- [ ] Criterion 1
 
 ## Plan
 
 <!-- Implementation steps -->
 
-1. Capture the current first-visit landing hierarchy and inspect the landing layout, import utility, and existing tests against the acceptance criteria.
-2. Remove the sticky-header onboarding CTA and refine the remaining import utility's responsive presentation using existing layout, button, and design tokens.
-3. Update focused landing tests to assert the new hierarchy while preserving onboarding, sample, and saved-progress behavior.
-4. Run the required quality gates and verify the landing page in a real browser across the documented responsive, keyboard, import, and routing states.
+1. Step 1
 
 ## Verification
 
-- [x] `pnpm check` passes
-- [x] `pnpm exec tsc --noEmit` passes
-- [x] Focused landing-page tests pass
-- [x] `pnpm test` passes
-- [x] `pnpm build` passes
-- [x] `git diff --check` passes
-- [x] Journey-free landing hierarchy and CTA destinations are verified in a real browser
-- [x] Valid saved-progress import and saved-user redirect behavior are verified
-- [x] 320px, 375px, tablet, desktop, and 200%-zoom-equivalent layouts are verified without header wrapping or horizontal overflow
-- [x] Keyboard focus, control names, and 44px minimum targets are verified
-- [x] No relevant browser console errors or warnings
+- [ ] `pnpm check` passes
+- [ ] `pnpm test` passes
+- [ ] `pnpm build` passes
+- [ ] Affected UI verified in the browser, if applicable
+- [ ] Mobile and desktop verified, if responsive UI changed
+- [ ] No relevant console errors
 
 ## Notes
 
 <!-- Decisions, blockers, and scope changes -->
-
-- This feature implements the accepted direction from the 2026-08-23 rendered CTA-hierarchy review: remove only the sticky-header red CTA, keep the hero and closing CTAs, and preserve the sample and import paths.
-- On narrow screens, the import utility may display the shorter visible label `Import`, but its accessible name remains `Import saved progress`.
-- Pomodoro Red remains on earned tomatoes because they communicate progress rather than competing actions.
-- Out of scope: broader landing copy or section changes, product-preview redesign, onboarding changes, import-format changes, shared primary-button restyling, theme-token changes, metadata, analytics, dependencies, or new product capabilities.
-- No pending product decision affects this hierarchy cleanup.
-- Preserve the unrelated untracked `.playwright-cli/` directory.
-- Test-stage evidence on 2026-08-25: `pnpm test` passed all 488 tests across 43 files; `pnpm build` passed client, SSR, and 13 prerendered routes. The landing suite covers valid backup import to `/home`, saved-user redirect, sample isolation, CTA destinations, and the retained import accessible name. Real-browser checks on a clean landing origin at 320×568, 375×812, 768×900, 1440×900, and 640×400 confirmed a 77px single-row header, compact 48px import control (57px wide on narrow screens and 201px at tablet/desktop), one above-fold red hero CTA, no horizontal overflow, and 44px+ controls. Keyboard focus produced visible rings on the import utility and hero CTA; browser diagnostics contained only Vite/React development messages with no warnings or errors.
-- Documentation-only evidence update after verification: reran `pnpm check` and `git diff --check`; source, test, build, and browser evidence above remains unchanged.
-- Review-stage documentation update on 2026-08-25: all acceptance criteria and applicable verification items are satisfied; no blocking findings, unrelated scope, or unapproved changes were found. The unrelated untracked `.playwright-cli/` directory remains preserved.
 
 ## History
 
@@ -355,3 +330,9 @@ Append completed work from earliest to latest using this format:
 - Branch: `codex/feature/tangible-milestone-ladder-and-sharing`
 - Summary: Added target-aware milestone ladders, chronological reconciliation and target editing, multiple-crossing completion feedback, milestone detail sharing, deterministic 1200×630 progress cards, native share and clipboard/download fallbacks, and accessible responsive previews.
 - Verification: `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test` (43 files, 488 tests), `pnpm build`, `git diff --check`, focused ladder/share/session tests, and browser checks for ladder boundaries, saved-state matrices, responsive share previews, PNG output, persistence boundaries, and zero console errors passed.
+
+### 2026-08-25 — Landing Page Action Hierarchy Cleanup
+
+- Branch: `codex/feature/landing-page-action-hierarchy-cleanup`
+- Summary: Removed the competing sticky-header onboarding CTA, kept the hero and closing Journey actions, and made the saved-progress import utility compact on narrow screens while preserving its accessible name and restore flow.
+- Verification: `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test` (43 files, 488 tests), `pnpm build` (client, SSR, and 13 prerendered routes), `git diff --check`, and clean-origin browser checks at 320×568, 375×812, 768×900, 1440×900, and 640×400 with visible keyboard focus, 44px+ controls, no overflow, and no console warnings or errors passed.
