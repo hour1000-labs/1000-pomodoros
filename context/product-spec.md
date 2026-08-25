@@ -242,15 +242,11 @@ A meaningful point in the journey.
 Examples:
 
 * First pomodoro  
+* 3 pomodoros
+* 5 pomodoros
 * 10 pomodoros  
-* 100 pomodoros  
-* 10 hours  
-* 25 hours  
-* 100 hours  
-* 500 hours (1000 pomodoros, if including the 5 minute breaks after the 25 mins)  
-* 1,000 hours  
-* 5,000 hours  
-* 10,000 hours
+* Regular Pomodoro checkpoints
+* The exact Journey target
 
 ---
 
@@ -387,15 +383,11 @@ Milestones should be:
 Examples:
 
 * First pomodoro  
+* 3 pomodoros
+* 5 pomodoros
 * 10 pomodoros  
-* 100 pomodoros  
-* 10 hours  
-* 25 hours  
-* 100 hours  
-* 500 hours (1000 pomodoros, if including the 5 minute breaks after the 25 mins)  
-* 1,000 hours  
-* 5,000 hours  
-* 10,000 hours
+* Regular Pomodoro checkpoints
+* The exact Journey target
 
 ---
 
@@ -503,7 +495,7 @@ The user should be able to create a journey.
 ## **Recommended defaults**
 
 * Target: 1,000 hours  
-* First milestone: 10 pomodoros  
+* First milestone: First pomodoro
 * Status: Active
 
 The interface should make the 1,000-hour goal aspirational without making smaller goals feel meaningless.
@@ -920,19 +912,17 @@ Milestones break the 1,000-hour journey into manageable goals.
 
 ## **Automatic milestones**
 
-Recommended examples:
+Default cadence:
 
-* First pomodoro  
-* 10 pomodoros  
-* 25 pomodoros  
-* 100 pomodoros  
-* 10 hours  
-* 25 hours  
-* 50 hours  
-* 100 hours  
-* 250 hours  
-* 500 hours  
-* 1,000 hours
+* 1, 3, 5, and 10 pomodoros for quick early wins
+* Every 10 pomodoros through 50
+* Every 25 pomodoros after 50
+* The exact Journey target as the final milestone
+
+Automatic milestones use actual focused minutes. They do not use XP, ranks,
+currencies, or competitive rewards. Progress toward the next milestone is
+measured from the previous checkpoint while full Journey progress remains
+visible separately.
 
 ## **Personal milestones**
 

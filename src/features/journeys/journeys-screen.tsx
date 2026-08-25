@@ -20,9 +20,7 @@ function JourneyGrid({ summaries }: { summaries: readonly JourneySummary[] }) {
           journeyId={summary.journey.id}
           name={summary.journey.name}
           focusedTime={formatFocusedDuration(summary.progress.focusedMinutes)}
-          milestoneLabel={`Current milestone: ${
-            summary.currentMilestone?.name ?? 'Journey target'
-          }`}
+          milestoneLabel={`Next checkpoint: ${summary.currentMilestone?.name ?? 'Journey target'}`}
           milestonePercent={summary.currentMilestonePercentage}
           nextStep={summary.currentStep}
           status={summary.journey.status}

@@ -1,3 +1,4 @@
+import { reconcileMilestones } from './milestone-ladder';
 import {
   APP_STATE_SCHEMA_VERSION,
   type AppState,
@@ -410,7 +411,7 @@ export function createEmptyAppState(): AppState {
 export function createSampleAppState(referenceDate?: Date): AppState {
   const data = referenceDate ? buildSampleGuitarData(referenceDate) : buildSampleGuitarData();
 
-  return {
+  return reconcileMilestones({
     schemaVersion: APP_STATE_SCHEMA_VERSION,
     journeys: [{ ...data.journey }],
     nextSteps: data.nextSteps.map((nextStep) => ({ ...nextStep })),
@@ -421,7 +422,7 @@ export function createSampleAppState(referenceDate?: Date): AppState {
     activeTimer: null,
     lastActiveJourneyId: LEARN_GUITAR_JOURNEY_ID,
     lastCompletedSessionId: data.focusSessions.at(-1)?.id ?? null,
-  };
+  });
 }
 
 /**

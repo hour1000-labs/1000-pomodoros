@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-
+import { getAutomaticMilestoneTargets, reconcileMilestones } from './milestone-ladder';
 import { createEmptyAppState } from './mock-data';
 import type {
   ActiveTimer,
@@ -201,7 +201,7 @@ describe('streak persistence boundaries', () => {
       totalFreezesEarned: 1,
       totalFreezesUsed: 1,
     });
-    expect(reloadedState).toEqual(state);
+    expect(reloadedState).toEqual(savedState);
     expect(afterReload).toEqual(beforeReload);
   });
 
@@ -255,11 +255,12 @@ describe('streak persistence boundaries', () => {
       now
     );
 
-    expect(importedState).toEqual(sourceState);
-    expect(reloadedState).toEqual(sourceState);
+    const reconciledSourceState = reconcileMilestones(sourceState);
+    expect(importedState).toEqual(reconciledSourceState);
+    expect(reloadedState).toEqual(reconciledSourceState);
     expect(reloadedState).toMatchObject({
       nextSteps: sourceState.nextSteps,
-      milestones: [otherMilestone],
+      milestones: reconciledSourceState.milestones,
       weeklyGoal: globalWeeklyGoal,
       onboardingDraft,
       activeTimer: running.timer,
@@ -320,7 +321,10 @@ describe('streak persistence boundaries', () => {
     });
     expect(deletedState.journeys).toEqual([otherJourney]);
     expect(deletedState.focusSessions).toEqual([...retainedSessions, running.session]);
-    expect(deletedState.milestones).toEqual([otherMilestone]);
+    expect(deletedState.milestones).toContainEqual(otherMilestone);
+    expect(
+      deletedState.milestones.filter(({ journeyId }) => journeyId === otherJourney.id)
+    ).toHaveLength(getAutomaticMilestoneTargets(otherJourney.targetMinutes).length + 1);
     expect(deletedState.weeklyGoal).toEqual(globalWeeklyGoal);
     expect(deletedState.onboardingDraft).toEqual(onboardingDraft);
     expect(deletedState.activeTimer).toEqual(running.timer);

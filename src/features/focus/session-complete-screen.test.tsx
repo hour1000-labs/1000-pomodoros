@@ -214,11 +214,31 @@ describe('Session Complete', () => {
     ).toBeTruthy();
     expect(screen.getByText('1 of 3.6 Pomodoros for Learn guitar.')).toBeTruthy();
     expect(screen.getByText('25 minutes of focused time recorded.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /View Journey/ }).getAttribute('href')).toBe(
-      '/journeys/journey-learn-guitar'
+    expect(screen.getByRole('link', { name: /View milestone/ }).getAttribute('href')).toBe(
+      '/milestones/milestone-auto-journey-learn-guitar-25'
     );
+    expect(screen.queryByRole('link', { name: /View Journey/ })).toBeNull();
     expect(screen.getByRole('link', { name: /Focus again/ })).toBeTruthy();
-    expect(screen.getByText('1 of 10 Pomodoros')).toBeTruthy();
+    expect(screen.getByText('1 of 1 Pomodoros')).toBeTruthy();
+  });
+
+  it('marks a partial-Pomodoro exact target in the completion grid', async () => {
+    const state = createSeedAppState();
+    state.focusSessions = [];
+    state.lastCompletedSessionId = null;
+    const journey = state.journeys[0];
+    if (!journey) throw new Error('Expected a seeded Journey');
+    journey.targetMinutes = 60;
+    const session = addCompletedSession(state, { focusedMinutes: 60 });
+
+    await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
+
+    expect(await screen.findByText('2.4 of 2.4 Pomodoros for Learn guitar.')).toBeTruthy();
+    expect(
+      screen.getByRole('img', {
+        name: 'Pomodoro 3: partial, 40% filled, milestone, newly earned',
+      })
+    ).toBeTruthy();
   });
 
   it('preserves fractional progress and pluralizes partial credit correctly', async () => {
@@ -463,7 +483,7 @@ describe('Session Complete', () => {
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
     expect(
-      await screen.findByRole('img', { name: 'Pomodoro 100: complete, newly earned' })
+      await screen.findByRole('img', { name: 'Pomodoro 100: complete, milestone, newly earned' })
     ).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Pomodoro 101: complete, newly earned' })).toBeTruthy();
   });
@@ -523,18 +543,20 @@ describe('Session Complete', () => {
     const state = createSeedAppState();
     const session = addCompletedSession(state);
     const crossedMilestone: Milestone = {
-      id: 'milestone-learn-guitar-1100-minutes',
+      id: 'milestone-learn-guitar-1250-minutes',
       journeyId: session.journeyId,
-      name: '1,100 focused minutes',
-      targetFocusedMinutes: 1_100,
-      earnedAt: session.endedAt,
+      name: '1,250 focused minutes',
+      targetFocusedMinutes: 1_250,
+      earnedAt: null,
     };
     state.milestones.push(crossedMilestone);
+    session.focusedMinutes = 200;
+    session.plannedMinutes = 200;
 
     await renderComplete(state, `/focus/complete?sessionId=${session.id}`);
 
     expect((await screen.findByRole('link', { name: /View milestone/ })).getAttribute('href')).toBe(
-      `/milestones/${crossedMilestone.id}`
+      '/milestones/milestone-auto-journey-learn-guitar-1250'
     );
     const restartHref = screen.getByRole('link', { name: /Focus again/ }).getAttribute('href');
     expect(restartHref).toContain('/focus');

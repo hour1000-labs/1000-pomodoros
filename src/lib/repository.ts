@@ -8,6 +8,11 @@ import {
   pauseRunningFocusSession,
 } from './focus-timer';
 import { getJourneyNameError } from './journey-name';
+import {
+  getAwardableJourneyMilestones,
+  getMilestonesCrossed,
+  reconcileMilestones,
+} from './milestone-ladder';
 import { createEmptyAppState } from './mock-data';
 import {
   type ActiveTimer,
@@ -406,19 +411,6 @@ function completeSessionInState(
       : { ...session, status: 'completed' as const };
   const completionTime = completedSession.endedAt ?? completedSession.startedAt;
   const focusSessions = upsertById(state.focusSessions, completedSession);
-  const previousFocusedMinutes = getFocusedMinutes(
-    state.focusSessions.filter(({ id }) => id !== completedSession.id),
-    completedSession.journeyId
-  );
-  const updatedFocusedMinutes = getFocusedMinutes(focusSessions, completedSession.journeyId);
-  const milestonesWithAutomaticAwards = state.milestones.map((milestone) =>
-    milestone.journeyId === completedSession.journeyId &&
-    milestone.earnedAt === null &&
-    previousFocusedMinutes < milestone.targetFocusedMinutes &&
-    updatedFocusedMinutes >= milestone.targetFocusedMinutes
-      ? { ...milestone, earnedAt: completionTime }
-      : milestone
-  );
   const journeys = state.journeys.map((journey) =>
     journey.id === completedSession.journeyId
       ? {
@@ -428,16 +420,34 @@ function completeSessionInState(
         }
       : journey
   );
+  const reconciledState = reconcileMilestones({ ...state, journeys, focusSessions });
+  const journey = journeys.find(({ id }) => id === completedSession.journeyId);
+  const previousFocusedMinutes = getFocusedMinutes(state.focusSessions, completedSession.journeyId);
+  const updatedFocusedMinutes = getFocusedMinutes(focusSessions, completedSession.journeyId);
+  const crossedMilestones =
+    journey === undefined
+      ? []
+      : getMilestonesCrossed(
+          getAwardableJourneyMilestones(journey, reconciledState.milestones),
+          previousFocusedMinutes,
+          updatedFocusedMinutes
+        );
+  const milestonesWithCrossings = reconciledState.milestones.map((milestone) => {
+    if (milestone.earnedAt !== null || !crossedMilestones.some(({ id }) => id === milestone.id)) {
+      return milestone;
+    }
+
+    return { ...milestone, earnedAt: completionTime };
+  });
 
   return {
-    ...state,
-    journeys,
-    focusSessions,
+    ...reconciledState,
     milestones: earnedMilestones.reduce(
       (milestones, milestone) => upsertById(milestones, milestone),
-      milestonesWithAutomaticAwards
+      milestonesWithCrossings
     ),
-    activeTimer: state.activeTimer?.sessionId === session.id ? null : state.activeTimer,
+    activeTimer:
+      reconciledState.activeTimer?.sessionId === session.id ? null : reconciledState.activeTimer,
     lastActiveJourneyId: completedSession.journeyId,
     lastCompletedSessionId: session.id,
   };
@@ -526,13 +536,15 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
         return toLoadError('invalid-saved-state', 'The initial progress data is invalid.');
       }
 
+      const reconciledState = reconcileMilestones(state);
+
       try {
-        resolvedStorage.storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+        resolvedStorage.storage.setItem(APP_STORAGE_KEY, JSON.stringify(reconciledState));
       } catch (error) {
         return toLoadError('storage-write-failed', 'Initial progress could not be saved.', error);
       }
 
-      return { status: 'ready', state, seeded: true };
+      return { status: 'ready', state: reconciledState, seeded: true };
     }
 
     try {
@@ -542,7 +554,7 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
         return toLoadError('invalid-saved-state', 'Saved progress is not in a supported format.');
       }
 
-      return { status: 'ready', state, seeded: false };
+      return { status: 'ready', state: reconcileMilestones(state), seeded: false };
     } catch (error) {
       return toLoadError('invalid-saved-state', 'Saved progress could not be understood.', error);
     }
@@ -556,6 +568,7 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
       );
     }
 
+    const reconciledState = reconcileMilestones(state);
     const resolvedStorage = resolveStorage();
 
     if (resolvedStorage.status === 'unavailable') {
@@ -571,13 +584,13 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
     }
 
     try {
-      resolvedStorage.storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+      resolvedStorage.storage.setItem(APP_STORAGE_KEY, JSON.stringify(reconciledState));
     } catch (error) {
       return toSaveError('storage-write-failed', 'Progress could not be saved.', error);
     }
 
     notify();
-    return { status: 'saved', state };
+    return { status: 'saved', state: reconciledState };
   }
 
   function importState(data: unknown): RepositorySaveResult {

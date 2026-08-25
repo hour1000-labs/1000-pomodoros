@@ -19,7 +19,7 @@ Use the screenshot referenced below as the visual reference for how this screen 
 - Add one primary “Start first pomodoro” button.
 - Add a Back action that returns to `/onboarding/target`.
 - On submission, create the Journey and its first current Next step from the onboarding draft.
-- Apply the default first milestone of 10 pomodoros.
+- Apply the target-aware automatic milestone ladder, beginning with the first Pomodoro and ending at the exact Journey target.
 - Clear the onboarding draft only after Journey creation succeeds.
 - Route to `/focus` with the created Journey and Next step selected.
 - Make submission idempotent so repeated clicks cannot create duplicate Journeys.

@@ -23,13 +23,13 @@ describe('deriveMilestoneDetailData', () => {
       milestoneSectionStartIndex: 0,
       milestoneSectionBlockCount: 60,
       focusedMinutes: 1_500,
-      nextSectionMinutes: 1_500,
+      nextSectionMinutes: 375,
       nextSectionFocusedMinutes: 0,
       nextSectionPercentage: 0,
-      remainingMinutes: 1_500,
+      remainingMinutes: 375,
     });
     expect(detail?.journey.id).toBe(LEARN_GUITAR_JOURNEY_ID);
-    expect(detail?.nextMilestone?.name).toBe('50 focused hours');
+    expect(detail?.nextMilestone?.name).toBe('31 hours 15 minutes focused');
   });
 
   it('returns null for missing, unearned, and orphaned milestones', () => {
@@ -109,15 +109,16 @@ describe('deriveMilestoneDetailData', () => {
     const detail = deriveMilestoneDetailData(state, LEARN_GUITAR_25_HOUR_MILESTONE_ID);
 
     expect(detail?.focusedMinutes).toBe(1_625);
-    expect(detail?.nextMilestone?.id).toBe('milestone-later-a');
-    expect(detail?.nextSectionMinutes).toBe(300);
+    expect(detail?.nextMilestone?.id).toBe('milestone-auto-journey-learn-guitar-1875');
+    expect(detail?.nextSectionMinutes).toBe(375);
     expect(detail?.nextSectionFocusedMinutes).toBe(125);
-    expect(detail?.nextSectionPercentage).toBeCloseTo(41.67, 2);
-    expect(detail?.remainingMinutes).toBe(175);
+    expect(detail?.nextSectionPercentage).toBeCloseTo(33.33, 2);
+    expect(detail?.remainingMinutes).toBe(250);
   });
 
   it('handles an earned final milestone without inventing another target', () => {
     const state = createMilestoneReachedAppState();
+    state.journeys[0] = { ...state.journeys[0], targetMinutes: 1_500 };
     state.milestones = state.milestones.filter(
       ({ targetFocusedMinutes }) => targetFocusedMinutes <= 1_500
     );

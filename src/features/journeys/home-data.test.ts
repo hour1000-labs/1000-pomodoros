@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   createEmptyAppState,
   createSeedAppState,
-  LEARN_GUITAR_25_HOUR_MILESTONE_ID,
   LEARN_GUITAR_CURRENT_STEP_ID,
   LEARN_GUITAR_JOURNEY_ID,
 } from '@/lib/mock-data';
@@ -105,8 +104,10 @@ describe('deriveHomeData', () => {
       fullPomodoros: 43,
       partialMinutes: 0,
     });
-    expect(data.continueJourney?.currentMilestone?.id).toBe(LEARN_GUITAR_25_HOUR_MILESTONE_ID);
-    expect(data.continueJourney?.currentMilestonePercentage).toBe(72);
+    expect(data.continueJourney?.currentMilestone?.id).toBe(
+      'milestone-auto-journey-learn-guitar-1250'
+    );
+    expect(data.continueJourney?.currentMilestonePercentage).toBe(30);
     expect(data.activeJourneys).toHaveLength(1);
     expect(data.hasJourneyOutsidePreview).toBe(false);
     expect(data.today).toEqual({
@@ -281,19 +282,19 @@ describe('deriveHomeData', () => {
       currentStep: { id: primaryStep.id },
       progress: { focusedMinutes: 25 },
       currentMilestone: {
-        id: 'milestone-primary-50',
+        id: 'milestone-auto-journey-learn-guitar-75',
         journeyId: primaryJourney.id,
       },
-      currentMilestonePercentage: 50,
+      currentMilestonePercentage: 0,
     });
     expect(summaries.get(otherJourney.id)).toMatchObject({
       currentStep: { id: otherStep.id },
       progress: { focusedMinutes: 75 },
       currentMilestone: {
-        id: 'milestone-portfolio-100',
+        id: 'milestone-auto-journey-portfolio-125',
         journeyId: otherJourney.id,
       },
-      currentMilestonePercentage: 75,
+      currentMilestonePercentage: 0,
     });
   });
 

@@ -261,8 +261,8 @@ describe('JourneyDetailScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Monthly activity' }).getAttribute('aria-pressed')
     ).toBe('false');
-    expect(screen.getByText('72% · 17 pomodoros remaining')).toBeTruthy();
-    expect(screen.getByText('25 focused hours')).toBeTruthy();
+    expect(screen.getByText('30% · 7 pomodoros remaining')).toBeTruthy();
+    expect(screen.getByText('Focused time')).toBeTruthy();
     const legend = screen.getByRole('list', { name: 'Pomodoro grid legend' });
     expect(within(legend).getByText('Complete')).toBeTruthy();
     expect(within(legend).getByText('Partial')).toBeTruthy();
@@ -2108,7 +2108,7 @@ describe('JourneyDetailScreen', () => {
       screen.getAllByRole('button', { name: /Add a Next step|Add Next step/ }).length
     ).toBeGreaterThan(0);
     expect(document.querySelectorAll('[data-pomodoro-index]')).toHaveLength(100);
-    expect(screen.getByRole('button', { name: 'Pomodoro 1: future' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pomodoro 1: future, milestone' })).toBeTruthy();
   });
 
   it('keeps an inactive Journey readable without offering a Focus session', async () => {

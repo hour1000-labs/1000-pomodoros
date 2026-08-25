@@ -95,8 +95,10 @@ describe('MilestoneDetailScreen', () => {
     expect(screen.getByText('60 of 60 Pomodoros')).toBeTruthy();
     expect(screen.getByText('Reached July 12, 2026')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: '25 focused hours' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: '50 focused hours' })).toBeTruthy();
-    expect(screen.getByText('25 hours remaining')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: '31 hours 15 minutes focused' })
+    ).toBeTruthy();
+    expect(screen.getByText('6 hours 15 minutes remaining')).toBeTruthy();
     expect(
       screen.getByRole('progressbar', { name: 'Progress to next milestone: 0%' })
     ).toBeTruthy();
@@ -117,7 +119,7 @@ describe('MilestoneDetailScreen', () => {
 
     const continueLink = screen.getByRole('link', { name: 'Continue Journey' });
     expect(continueLink.getAttribute('href')).toBe(`/journeys/${LEARN_GUITAR_JOURNEY_ID}`);
-    expect(screen.queryByRole('link', { name: /share milestone/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Share milestone' })).toBeTruthy();
 
     const entrance = document.querySelector('[data-milestone-content="true"]');
     expect(entrance?.className).toContain('animate-in');
@@ -132,8 +134,8 @@ describe('MilestoneDetailScreen', () => {
     const customNextMilestone: Milestone = {
       id: 'milestone-learn-guitar-custom-next',
       journeyId: LEARN_GUITAR_JOURNEY_ID,
-      name: '16 hours 40 minutes',
-      targetFocusedMinutes: 1_000,
+      name: '12 hours 30 minutes focused',
+      targetFocusedMinutes: 750,
       earnedAt: null,
     };
 
@@ -155,8 +157,10 @@ describe('MilestoneDetailScreen', () => {
     expect(screen.getByText('20 of 20 Pomodoros')).toBeTruthy();
     expect(screen.getByText('Reached June 1, 2026')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: '500 focused minutes' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: '16 hours 40 minutes' })).toBeTruthy();
-    expect(screen.getByText('8 hours 20 minutes remaining')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: '12 hours 30 minutes focused' })
+    ).toBeTruthy();
+    expect(screen.getByText('4 hours 10 minutes remaining')).toBeTruthy();
   });
 
   it('keeps a large milestone bounded to its final 100-Pomodoro section', async () => {

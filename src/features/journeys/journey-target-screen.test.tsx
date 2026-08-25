@@ -3,7 +3,7 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { getJourneyMilestoneLadder } from '@/lib/milestone-ladder';
 import { createSeedAppState, LEARN_GUITAR_JOURNEY_ID } from '@/lib/mock-data';
 import type { AppState } from '@/lib/models';
 import { APP_STORAGE_KEY, appRepository, RepositoryError } from '@/lib/repository';
@@ -161,7 +161,24 @@ describe('JourneyTargetScreen', () => {
       targetMinutes: 600,
     });
     expect(saved.focusSessions).toEqual(initialSessions);
-    expect(saved.milestones).toEqual(initialMilestones);
+    for (const milestone of initialMilestones) {
+      expect(saved.milestones).toContainEqual(
+        expect.objectContaining({
+          id: milestone.id,
+          journeyId: milestone.journeyId,
+          name: milestone.name,
+          targetFocusedMinutes: milestone.targetFocusedMinutes,
+        })
+      );
+      if (milestone.earnedAt !== null) {
+        expect(saved.milestones.find(({ id }) => id === milestone.id)?.earnedAt).toBe(
+          milestone.earnedAt
+        );
+      }
+    }
+    expect(getJourneyMilestoneLadder(saved.journeys[0], saved.milestones).at(-1)).toMatchObject({
+      targetFocusedMinutes: 600,
+    });
 
     const detail = deriveJourneyDetailData(saved, LEARN_GUITAR_JOURNEY_ID);
     expect(detail).toMatchObject({

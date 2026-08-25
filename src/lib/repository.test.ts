@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-
+import { getAutomaticMilestoneTargets, reconcileMilestones } from './milestone-ladder';
 import { createEmptyAppState, createSeedAppState } from './mock-data';
 import type {
   ActiveTimer,
@@ -508,7 +508,10 @@ describe('localStorage repository', () => {
 
   it('awards every crossed milestone in the same idempotent completion write', () => {
     const storage = new MemoryStorage();
-    const state = createSeedAppState();
+    const state = createSeedAppState(new Date('2026-07-01T00:00:00.000Z'));
+    state.journeys = state.journeys.map((journey) =>
+      journey.id === activeSession.journeyId ? { ...journey, targetMinutes: 1_100 } : journey
+    );
     const crossedMilestone: Milestone = {
       id: 'milestone-learn-guitar-1100-minutes',
       journeyId: activeSession.journeyId,
@@ -695,6 +698,49 @@ describe('localStorage repository', () => {
       ),
     });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not award an obsolete unearned exact checkpoint after raising a target', () => {
+    const storage = new MemoryStorage();
+    const state = createSeedAppState(new Date('2026-07-01T00:00:00.000Z'));
+    const previousSession: FocusSession = {
+      ...activeSession,
+      id: 'session-before-target-raise',
+      plannedMinutes: 275,
+      focusedMinutes: 275,
+      status: 'completed',
+      startedAt: '2026-07-10T18:00:00.000Z',
+      endedAt: '2026-07-10T22:35:00.000Z',
+    };
+    state.journeys = state.journeys.map((journey) =>
+      journey.id === activeSession.journeyId ? { ...journey, targetMinutes: 300 } : journey
+    );
+    state.focusSessions = [previousSession];
+    state.milestones = [];
+    storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+    const repository = createLocalStorageRepository({ getStorage: () => storage });
+
+    repository.load();
+    repository.updateJourneyTarget(activeSession.journeyId, 325);
+    repository.completeSession({
+      ...activeSession,
+      id: 'session-after-target-raise',
+      plannedMinutes: 50,
+      focusedMinutes: 50,
+      status: 'completed',
+      startedAt: '2026-07-11T18:00:00.000Z',
+      endedAt: '2026-07-11T18:50:00.000Z',
+    });
+
+    const result = repository.load();
+    if (result.status !== 'ready') throw new Error('Expected persisted state to load');
+
+    expect(
+      result.state.milestones.find(({ id }) => id === 'milestone-auto-journey-learn-guitar-300')
+    ).toMatchObject({ earnedAt: null });
+    expect(
+      result.state.milestones.find(({ id }) => id === 'milestone-auto-journey-learn-guitar-325')
+    ).toMatchObject({ earnedAt: '2026-07-11T18:50:00.000Z' });
   });
 
   it('does not notify or write for invalid, unknown, or unchanged Journey targets', () => {
@@ -1302,7 +1348,7 @@ describe('localStorage repository', () => {
       ]
     );
     expect(result.state.focusSessions).toEqual(state.focusSessions);
-    expect(result.state.milestones).toEqual(state.milestones);
+    expect(result.state.milestones).toEqual(reconcileMilestones(state).milestones);
     expect(result.state.journeys).toEqual(state.journeys);
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -1457,7 +1503,7 @@ describe('localStorage repository', () => {
       { id: 'next-step-play-first-song', status: 'upcoming', position: 1 },
     ]);
     expect(result.state.focusSessions).toEqual(state.focusSessions);
-    expect(result.state.milestones).toEqual(state.milestones);
+    expect(result.state.milestones).toEqual(reconcileMilestones(state).milestones);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -1546,7 +1592,7 @@ describe('localStorage repository', () => {
     );
     expect(result.state.focusSessions).toEqual(focusSessions);
     expect(result.state.journeys).toEqual(state.journeys);
-    expect(result.state.milestones).toEqual(state.milestones);
+    expect(result.state.milestones).toEqual(reconcileMilestones(savedState).milestones);
     expect(result.state.weeklyGoal).toEqual(state.weeklyGoal);
     expect(result.state.onboardingDraft).toEqual(state.onboardingDraft);
     expect(result.state.activeTimer).toEqual(activeTimer);
@@ -2121,7 +2167,10 @@ describe('localStorage repository', () => {
       expect(reloaded.state.journeys.map((j) => j.id)).toEqual(['j-2']);
       expect(reloaded.state.nextSteps.map((s) => s.id)).toEqual(['step-2']);
       expect(reloaded.state.focusSessions.map((s) => s.id)).toEqual(['sess-2']);
-      expect(reloaded.state.milestones.map((m) => m.id)).toEqual(['m-2']);
+      expect(reloaded.state.milestones.filter(({ journeyId }) => journeyId === 'j-2')).toHaveLength(
+        getAutomaticMilestoneTargets(j2.targetMinutes).length + 1
+      );
+      expect(reloaded.state.milestones.some(({ id }) => id === 'm-2')).toBe(true);
 
       // Weekly goal for j-1 cleared
       expect(reloaded.state.weeklyGoal).toBeNull();

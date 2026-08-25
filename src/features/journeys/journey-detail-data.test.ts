@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-
+import { getAutomaticMilestoneTargets } from '@/lib/milestone-ladder';
 import {
   createSeedAppState,
-  LEARN_GUITAR_25_HOUR_MILESTONE_ID,
   LEARN_GUITAR_CURRENT_STEP_ID,
   LEARN_GUITAR_JOURNEY_ID,
 } from '@/lib/mock-data';
@@ -32,13 +31,13 @@ describe('deriveJourneyDetailData', () => {
       fullPomodoros: 43,
       partialMinutes: 0,
     });
-    expect(data.sortedMilestones.map(({ targetFocusedMinutes }) => targetFocusedMinutes)).toEqual([
-      250, 1_500, 3_000,
-    ]);
-    expect(data.currentMilestone?.id).toBe(LEARN_GUITAR_25_HOUR_MILESTONE_ID);
-    expect(data.nextMilestone?.targetFocusedMinutes).toBe(3_000);
-    expect(data.nextMilestonePercentage).toBe(72);
-    expect(data.remainingPomodoros).toBe(17);
+    expect(data.sortedMilestones.map(({ targetFocusedMinutes }) => targetFocusedMinutes)).toEqual(
+      getAutomaticMilestoneTargets(60_000)
+    );
+    expect(data.currentMilestone?.targetFocusedMinutes).toBe(1_250);
+    expect(data.nextMilestone?.targetFocusedMinutes).toBe(1_875);
+    expect(data.nextMilestonePercentage).toBe(30);
+    expect(data.remainingPomodoros).toBe(7);
     expect(data.targetBlocks).toBe(2_400);
     expect(data.totalBlocks).toBe(2_400);
     expect(data.totalSections).toBe(24);
@@ -46,7 +45,9 @@ describe('deriveJourneyDetailData', () => {
     expect(data.currentSectionStart).toBe(0);
     expect(data.currentSectionCount).toBe(100);
     expect(data.latestIndex).toBe(42);
-    expect(data.milestoneIndexes).toEqual([9, 59, 119, 2_399]);
+    expect(data.milestoneIndexes).toContain(0);
+    expect(data.milestoneIndexes).toContain(49);
+    expect(data.milestoneIndexes).toContain(2_399);
   });
 
   it('derives the current and upcoming steps plus the three most recent Journey sessions', () => {
@@ -185,15 +186,15 @@ describe('deriveJourneyDetailData', () => {
       partialMinutes: 24,
       partialPomodoro: 24 / 25,
     });
-    expect(nearMilestone.currentMilestone?.targetFocusedMinutes).toBe(1_500);
-    expect(nearMilestone.nextMilestonePercentage).toBe(99);
-    expect(nearMilestone.remainingPomodoros).toBe(1);
+    expect(nearMilestone.currentMilestone?.targetFocusedMinutes).toBe(1_875);
+    expect(nearMilestone.nextMilestonePercentage).toBeCloseTo(39.84, 2);
+    expect(nearMilestone.remainingPomodoros).toBe(16);
 
     state.focusSessions = [{ ...session, focusedMinutes: 1_500 }];
     const exactMilestone = requireJourneyDetailData(state);
-    expect(exactMilestone.currentMilestone?.targetFocusedMinutes).toBe(3_000);
-    expect(exactMilestone.nextMilestonePercentage).toBe(50);
-    expect(exactMilestone.remainingPomodoros).toBe(60);
+    expect(exactMilestone.currentMilestone?.targetFocusedMinutes).toBe(1_875);
+    expect(exactMilestone.nextMilestonePercentage).toBe(40);
+    expect(exactMilestone.remainingPomodoros).toBe(15);
   });
 
   it('uses the progress-bearing target section and keeps the final section target-derived', () => {
@@ -262,12 +263,12 @@ describe('deriveJourneyDetailData', () => {
 
     expect(data.progress.focusedMinutes).toBe(0);
     expect(data.currentMilestone).toMatchObject({
-      name: 'Journey target',
-      targetFocusedMinutes: 60_000,
+      name: 'First Pomodoro',
+      targetFocusedMinutes: 25,
     });
-    expect(data.nextMilestone).toBeNull();
+    expect(data.nextMilestone?.targetFocusedMinutes).toBe(75);
     expect(data.nextMilestonePercentage).toBe(0);
-    expect(data.remainingPomodoros).toBe(2_400);
+    expect(data.remainingPomodoros).toBe(1);
     expect(data.currentStep).toBeNull();
     expect(data.upcomingSteps).toEqual([]);
     expect(data.recentSessions).toEqual([]);

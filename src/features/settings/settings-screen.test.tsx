@@ -3,7 +3,7 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { reconcileMilestones } from '@/lib/milestone-ladder';
 import { createEmptyAppState, createSeedAppState } from '@/lib/mock-data';
 import { APP_STORAGE_KEY, appRepository, createAppExport, RepositoryError } from '@/lib/repository';
 import { getRouter } from '@/router';
@@ -138,7 +138,9 @@ describe('SettingsScreen', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Replace saved data' }));
 
     await waitFor(() => {
-      expect(JSON.parse(window.localStorage.getItem(APP_STORAGE_KEY) ?? '')).toEqual(importedState);
+      expect(JSON.parse(window.localStorage.getItem(APP_STORAGE_KEY) ?? '')).toEqual(
+        reconcileMilestones(importedState)
+      );
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('status').textContent).toContain(

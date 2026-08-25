@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router';
+import { Share2 } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { BrandMark } from '@/components/shared/brand-mark';
 import { FocusLayout } from '@/components/shared/focus-layout';
@@ -8,11 +10,14 @@ import { PersistedStateBoundary } from '@/components/shared/persisted-state-boun
 import { PomodoroGrid } from '@/components/shared/pomodoro-grid';
 import { PrimaryButton } from '@/components/shared/primary-button';
 import { RecoverableErrorState } from '@/components/shared/recoverable-error-state';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import type { AppState } from '@/lib/models';
 
 import { deriveMilestoneDetailData } from './milestone-detail-data';
+import { createMilestoneSharePayload } from './milestone-share';
+import { MilestoneShareDialog } from './milestone-share-dialog';
 
 function formatMilestoneDate(value: string) {
   const date = new Date(value);
@@ -50,6 +55,8 @@ function MilestoneNotFoundState() {
 }
 
 function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId: string }) {
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
   const detail = deriveMilestoneDetailData(state, milestoneId);
 
   if (!detail) return <MilestoneNotFoundState />;
@@ -68,6 +75,15 @@ function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId
   const pomodoroAmount = formatPomodoroAmount(targetPomodoros);
   const pomodoroLabel = targetPomodoros === 1 ? 'Pomodoro' : 'Pomodoros';
   const targetMilestoneIndexes = targetBlockCount > 0 ? [targetBlockCount - 1] : [];
+  const sharePayload = createMilestoneSharePayload({
+    journeyName: journey.name,
+    milestoneName: milestone.name,
+    focusedMinutes: milestone.targetFocusedMinutes,
+    earnedAt: milestone.earnedAt,
+    targetBlockCount,
+    milestoneSectionStartIndex,
+    milestoneSectionBlockCount,
+  });
 
   return (
     <FocusLayout className="items-start py-6 sm:py-10 lg:py-14">
@@ -94,11 +110,23 @@ function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId
               </time>
             </p>
 
-            <PrimaryButton asChild className="w-full sm:w-auto">
-              <Link to="/journeys/$journeyId" params={{ journeyId: journey.id }}>
-                Continue Journey
-              </Link>
-            </PrimaryButton>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <PrimaryButton asChild className="w-full sm:w-auto">
+                <Link to="/journeys/$journeyId" params={{ journeyId: journey.id }}>
+                  Continue Journey
+                </Link>
+              </PrimaryButton>
+              <Button
+                ref={shareButtonRef}
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => setShareOpen(true)}
+              >
+                <Share2 aria-hidden="true" />
+                Share milestone
+              </Button>
+            </div>
           </header>
 
           <div className="min-w-0">
@@ -152,6 +180,12 @@ function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId
           </div>
         </div>
       </article>
+      <MilestoneShareDialog
+        payload={sharePayload}
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        returnFocusRef={shareButtonRef}
+      />
     </FocusLayout>
   );
 }

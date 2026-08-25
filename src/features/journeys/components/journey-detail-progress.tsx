@@ -360,7 +360,9 @@ export function JourneyDetailProgress({
             <div className="grid gap-5 border-ink/8 border-t px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:px-6">
               <MilestoneProgress
                 value={nextMilestonePercentage}
-                label={currentMilestone?.name ?? 'Journey target'}
+                label={
+                  currentMilestone ? `Next checkpoint: ${currentMilestone.name}` : 'Journey target'
+                }
                 detail={`${Math.round(nextMilestonePercentage)}% · ${remainingPomodoros} pomodoros remaining`}
               />
               {nextMilestone ? (

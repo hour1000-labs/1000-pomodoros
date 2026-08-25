@@ -279,14 +279,20 @@ describe('Journey summary selectors', () => {
     expect(deriveJourneySummary(state, primaryJourney)).toMatchObject({
       currentStep: { id: primaryStep.id },
       progress: { focusedMinutes: 25 },
-      currentMilestone: { id: 'milestone-primary-50', journeyId: primaryJourney.id },
-      currentMilestonePercentage: 50,
+      currentMilestone: {
+        id: 'milestone-auto-journey-primary-75',
+        journeyId: primaryJourney.id,
+      },
+      currentMilestonePercentage: 0,
     });
     expect(deriveJourneySummary(state, otherJourney)).toMatchObject({
       currentStep: { id: otherStep.id },
       progress: { focusedMinutes: 75 },
-      currentMilestone: { id: 'milestone-other-100', journeyId: otherJourney.id },
-      currentMilestonePercentage: 75,
+      currentMilestone: {
+        id: 'milestone-auto-journey-other-125',
+        journeyId: otherJourney.id,
+      },
+      currentMilestonePercentage: 0,
     });
 
     state.nextSteps = state.nextSteps.map((nextStep) =>

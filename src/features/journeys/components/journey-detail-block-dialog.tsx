@@ -4,7 +4,8 @@ import { PrimaryButton } from '@/components/shared/primary-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
-import { FOCUS_SESSION_ACTIVITY_MAX_LENGTH, type FocusSession } from '@/lib/models';
+import { getJourneyMilestoneLadder } from '@/lib/milestone-ladder';
+import { FOCUS_SESSION_ACTIVITY_MAX_LENGTH, type FocusSession, type Milestone } from '@/lib/models';
 import { appRepository } from '@/lib/repository';
 import { deriveStreakSessionImpact, type StreakSessionImpact } from '@/lib/streaks';
 
@@ -58,10 +59,12 @@ function SavedManualSession({
   session,
   activityLabel,
   streakImpact,
+  crossedMilestones,
 }: {
   session: FocusSession;
   activityLabel: string;
   streakImpact: StreakSessionImpact;
+  crossedMilestones: readonly Milestone[];
 }) {
   const streakImpactLabel = formatManualStreakImpact(streakImpact);
 
@@ -91,6 +94,16 @@ function SavedManualSession({
             {streakImpactLabel}
           </dd>
         </div>
+        {crossedMilestones.length > 0 ? (
+          <div className="flex flex-wrap justify-between gap-3">
+            <dt className="text-ink/65">Milestones reached</dt>
+            <dd className="m-0 max-w-[70%] text-right font-bold [overflow-wrap:anywhere]">
+              {crossedMilestones.length > 1
+                ? `${crossedMilestones.length} checkpoints, through ${crossedMilestones.at(-1)?.name}`
+                : crossedMilestones[0]?.name}
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </div>
   );
@@ -174,6 +187,7 @@ export function JourneyDetailBlockDialog({
     session: FocusSession;
     activityLabel: string;
     streakImpact: StreakSessionImpact;
+    crossedMilestones: Milestone[];
   } | null>(null);
   const manualFormError = getManualSessionFormError(manualValues);
 
@@ -244,9 +258,25 @@ export function JourneyDetailBlockDialog({
       beforeSave.status === 'ready'
         ? beforeSave.state.focusSessions
         : result.state.focusSessions.filter(({ id }) => id !== session.id);
+    const beforeMilestones = beforeSave.status === 'ready' ? beforeSave.state.milestones : [];
+    const journey = result.state.journeys.find(({ id }) => id === journeyId);
+    const activeMilestoneIds = new Set(
+      journey === undefined
+        ? []
+        : getJourneyMilestoneLadder(journey, result.state.milestones).map(({ id }) => id)
+    );
     setSavedManualSession({
       session,
       activityLabel: session.activity ?? manualValues.activity.trim(),
+      crossedMilestones: result.state.milestones.filter((milestone) => {
+        const previous = beforeMilestones.find(({ id }) => id === milestone.id);
+        return (
+          milestone.journeyId === journeyId &&
+          milestone.earnedAt !== null &&
+          (previous === undefined || previous.earnedAt === null) &&
+          activeMilestoneIds.has(milestone.id)
+        );
+      }),
       streakImpact: deriveStreakSessionImpact(
         beforeSessions,
         session,
@@ -316,6 +346,7 @@ export function JourneyDetailBlockDialog({
           session={savedManualSession.session}
           activityLabel={savedManualSession.activityLabel}
           streakImpact={savedManualSession.streakImpact}
+          crossedMilestones={savedManualSession.crossedMilestones}
         />
       ) : null}
 

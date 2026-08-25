@@ -3,7 +3,7 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
+import { getAutomaticMilestoneTargets } from '@/lib/milestone-ladder';
 import { createSeedAppState } from '@/lib/mock-data';
 import type { AppState, OnboardingDraft } from '@/lib/models';
 import { APP_STORAGE_KEY, appRepository } from '@/lib/repository';
@@ -188,11 +188,10 @@ describe('OnboardingAddNextStep', () => {
     });
 
     const milestones = state.milestones.filter(({ journeyId }) => journeyId === journey?.id);
-    expect(state.milestones).toHaveLength(1);
-    expect(milestones).toHaveLength(1);
+    expect(milestones).toHaveLength(getAutomaticMilestoneTargets(baseDraft.targetMinutes).length);
     expect(milestones[0]).toMatchObject({
-      name: '10 pomodoros',
-      targetFocusedMinutes: 250,
+      name: 'First Pomodoro',
+      targetFocusedMinutes: 25,
       earnedAt: null,
     });
     expect(state.focusSessions).toHaveLength(0);
@@ -215,7 +214,9 @@ describe('OnboardingAddNextStep', () => {
     const savedState = readSavedState();
     expect(savedState.journeys).toHaveLength(existingJourneyIds.length + 1);
     expect(savedState.nextSteps).toHaveLength(existingNextStepIds.length + 1);
-    expect(savedState.milestones).toHaveLength(existingMilestoneIds.length + 1);
+    expect(savedState.milestones).toHaveLength(
+      existingMilestoneIds.length + getAutomaticMilestoneTargets(baseDraft.targetMinutes).length
+    );
     const addedJourney = savedState.journeys.find(({ id }) => !existingJourneyIds.includes(id));
     const addedNextStep = savedState.nextSteps.find(({ id }) => !existingNextStepIds.includes(id));
     expect(router.state.location.search).toEqual({

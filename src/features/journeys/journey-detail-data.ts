@@ -1,4 +1,5 @@
 import { getFocusSessionLabel } from '@/lib/focus-session-label';
+import { deriveMilestoneProgress, getJourneyMilestoneLadder } from '@/lib/milestone-ladder';
 import type { AppState, FocusSession, Journey, Milestone, NextStep } from '@/lib/models';
 import {
   deriveJourneyProgress,
@@ -81,72 +82,22 @@ function compareSessionsChronologically(left: FocusSession, right: FocusSession)
   );
 }
 
-function getDisplayedMilestonePercentage(focusedMinutes: number, targetMinutes: number) {
-  if (targetMinutes <= 0) return 0;
-
-  const roundedPercentage = Math.round((focusedMinutes / targetMinutes) * 100);
-  return Math.min(focusedMinutes < targetMinutes ? 99 : 100, roundedPercentage);
-}
-
 export function deriveJourneyMilestoneData(
   journey: Journey,
   milestones: readonly Milestone[],
   focusedMinutes: number
 ): JourneyMilestoneData {
-  const sortedMilestones = milestones
-    .filter((milestone) => milestone.journeyId === journey.id)
-    .sort(
-      (left, right) =>
-        left.targetFocusedMinutes - right.targetFocusedMinutes || left.id.localeCompare(right.id)
-    );
+  const sortedMilestones = getJourneyMilestoneLadder(journey, milestones);
   const milestoneGoals = [...sortedMilestones];
-
-  if (
-    journey.targetMinutes > 0 &&
-    !milestoneGoals.some(
-      ({ targetFocusedMinutes }) => targetFocusedMinutes === journey.targetMinutes
-    )
-  ) {
-    milestoneGoals.push({
-      id: `journey-target-${journey.id}`,
-      journeyId: journey.id,
-      name: 'Journey target',
-      targetFocusedMinutes: journey.targetMinutes,
-      earnedAt: null,
-    });
-    milestoneGoals.sort(
-      (left, right) =>
-        left.targetFocusedMinutes - right.targetFocusedMinutes || left.id.localeCompare(right.id)
-    );
-  }
-
-  const currentMilestoneIndex = milestoneGoals.findIndex(
-    (milestone) => milestone.targetFocusedMinutes > focusedMinutes
-  );
-  const currentMilestone =
-    currentMilestoneIndex === -1
-      ? (milestoneGoals.at(-1) ?? null)
-      : (milestoneGoals[currentMilestoneIndex] ?? null);
-  const nextMilestone =
-    currentMilestoneIndex === -1 ? null : (milestoneGoals[currentMilestoneIndex + 1] ?? null);
-  const nextMilestonePercentage =
-    currentMilestone === null
-      ? 0
-      : getDisplayedMilestonePercentage(focusedMinutes, currentMilestone.targetFocusedMinutes);
-  const remainingPomodoros =
-    currentMilestone === null
-      ? 0
-      : Math.ceil(
-          Math.max(0, currentMilestone.targetFocusedMinutes - focusedMinutes) / POMODORO_MINUTES
-        );
+  const milestoneProgress = deriveMilestoneProgress(milestoneGoals, focusedMinutes);
 
   return {
     sortedMilestones,
     milestoneGoals,
-    currentMilestone,
-    nextMilestone,
-    nextMilestonePercentage,
-    remainingPomodoros,
+    currentMilestone: milestoneProgress.currentMilestone,
+    nextMilestone: milestoneProgress.nextMilestone,
+    nextMilestonePercentage: milestoneProgress.percentage,
+    remainingPomodoros: milestoneProgress.remainingPomodoros,
   };
 }
 

@@ -1,42 +1,106 @@
-# Current Feature: <feature name>
+# Current Feature: Tangible Milestone Ladder and Sharing
 
-<!-- One-sentence description of the feature or fix -->
+Turn each Journey target into a realistic ladder of small focused-work milestones that users can earn, see, and share.
 
 ## Status
 
-<!-- Not Started | In Progress | Ready to Commit -->
-
-Not Started
+Ready to Commit
 
 ## Goal
 
-<!-- User-visible outcome of the feature -->
-
+Give users a clear next win every few sessions while keeping the exact long-term target visible, then let them save or share each earned milestone.
 
 ## Acceptance Criteria
 
-<!-- Checklist of testable outcomes -->
-
-- [ ] Criterion 1
+- [x] Every positive Journey target resolves one deterministic automatic ladder at 1, 3, 5, and 10 Pomodoros; every 10 Pomodoros through 50; every 25 Pomodoros after 50; and the exact Journey target as the final milestone.
+- [x] Automatic thresholds are positive, strictly increasing, unique, and never above the Journey target; a target below or between standard thresholds keeps only the lower checkpoints plus one exact final milestone, including a partial-Pomodoro target.
+- [x] Automatic labels describe real focused work, using `First Pomodoro` for the first checkpoint and a concise Pomodoro or focused-duration amount for later checkpoints; they never introduce XP, leagues, ranks, currencies, or invented achievement claims.
+- [x] Progress toward the next milestone starts at the most recently reached checkpoint instead of zero, while the separate full-Journey progress and exact final target remain visible for long-term context.
+- [x] Creating a Journey atomically creates its complete target-aware ladder, and the read-only sample derives the same cadence without writing to saved state.
+- [x] Loading or importing existing version-one data reconciles missing automatic checkpoints without changing countable sessions, Journey progress, Next steps, or unrelated records and without creating duplicate thresholds.
+- [x] Reconciliation preserves every existing earned milestone's identifier, name, earned date, detail route, and shareability; earned legacy checkpoints outside the new active ladder remain available as history but cannot become the current or next milestone.
+- [x] A missing checkpoint that existing progress has already crossed receives the timestamp of the earliest chronological countable session that reached it, including eligible manual sessions, rather than the migration, import, or current time.
+- [x] Editing a Journey target recalculates future automatic checkpoints in the same save, removes or ignores obsolete unearned generated checkpoints, preserves earned history, and makes the new exact target the final active milestone whether the target was raised or lowered.
+- [x] One timed, early-finished, or manual session that crosses several checkpoints earns every crossed milestone exactly once; completion feedback names the highest newly reached milestone and reports the number reached so the smaller wins remain discoverable.
+- [x] Home, Journeys, Journey Detail, Session Complete, manual-entry feedback, grid markers, and Milestone Detail all use the same reconciled ladder, show the nearest unfinished checkpoint, and never recommend a milestone beyond the actual Journey target.
+- [x] An earned milestone detail screen shows `Share milestone` as a secondary action while `Continue Journey` remains the screen's only primary action.
+- [x] Activating `Share milestone` opens an accessible dialog that previews the exact artifact before anything is shared, copied, or downloaded.
+- [x] The preview and exported file use one deterministic 1200 by 630 pixel branded card built from the earned milestone's persisted Journey name, milestone name, focused duration, Pomodoro amount, earned date, and completed tomato progress section.
+- [x] The share card uses the same formatting and bounded final progress section as the milestone screen, and long valid names or large milestone values remain legible without clipping, overlap, or invented progress.
+- [x] The card identifies 1000 Pomodoros, the concise text summary includes the canonical public home page, and neither artifact includes a browser-local milestone URL that another person cannot open.
+- [x] Shared content excludes the Journey reason, Next steps, session reflections, individual session details, internal identifiers, and all data from other Journeys.
+- [x] When native file sharing is supported, the share action sends the generated PNG together with the concise summary; when only native text sharing is supported, it sends the summary without the file.
+- [x] When native sharing is unavailable, the dialog makes `Copy summary` the primary fallback and confirms a successful copy with a small nonblocking live-region message.
+- [x] An explicit `Download image` action remains available regardless of native-share support and downloads the same PNG shown in the preview with a safe, deterministic filename.
+- [x] Dismissing the operating system share sheet is treated as cancellation without an error, while image-generation, sharing, and clipboard failures produce concise recoverable feedback without closing the dialog or losing the alternatives.
+- [x] Missing, orphaned, and unearned milestone states remain non-celebratory and do not expose sharing controls or generate share content.
+- [x] Previewing, sharing, copying, downloading, cancelling, or retrying never mutates saved progress, uploads local data, or changes the current route.
+- [x] The dialog has an announced name and description, traps and restores focus, supports Escape, exposes clear button labels and visible focus states, and keeps interactive targets at least 44 by 44 CSS pixels.
+- [x] The milestone screen and dialog remain readable without horizontal scrolling at 320 pixels, desktop widths, and a 200 percent zoom equivalent; the fixed-size artifact itself exports at full resolution without forcing page overflow.
 
 ## Plan
 
-<!-- Implementation steps -->
-
-1. Step 1
+1. Add one pure automatic-ladder and reconciliation module that owns target-aware thresholds, stable generated identities, factual labels, local checkpoint progress, chronological earned dates, and legacy deduplication.
+2. Integrate the ladder atomically with Journey creation, version-one load and import, target edits, timed and manual completion, deletion, and export compatibility while preserving earned records and unrelated saved data.
+3. Update shared Journey summaries, progress grids, completion feedback, and milestone detail derivation so every surface uses the nearest active checkpoint, segment progress, the exact final target, and the same multiple-crossing result.
+4. Define one earned-milestone share payload and shared formatters so the detail screen, text summary, preview, and exported image cannot drift or read unrelated persisted fields.
+5. Build a dependency-free client-side renderer for the 1200 by 630 pixel progress card, including deterministic text fitting, the bounded tomato section, PNG creation, and a safe filename.
+6. Add the secondary milestone action and accessible preview dialog with native file-share, native text-share, clipboard, and download capability handling plus cancellation and recoverable error states.
+7. Add focused unit, repository, import, derivation, component, and interaction tests for ladder boundaries, compatibility, target changes, multiple crossings, real and changed persisted values, long content, every share capability branch, failure recovery, cancellation, and unavailable milestones.
+8. Run the full quality gates and inspect realistic milestone progression, target changes, the dialog, and actual exported PNG in a real browser across responsive, zoom, keyboard, and unsupported-share conditions.
 
 ## Verification
 
-- [ ] `pnpm check` passes
-- [ ] `pnpm test` passes
-- [ ] `pnpm build` passes
-- [ ] Affected UI verified in the browser, if applicable
-- [ ] Mobile and desktop verified, if responsive UI changed
-- [ ] No relevant console errors
+- [x] `pnpm check` passes
+- [x] `pnpm exec tsc --noEmit` passes
+- [x] `pnpm test` passes
+- [x] `pnpm build` passes
+- [x] `git diff --check` passes
+- [x] Focused ladder tests cover 1-hour, 10-hour, 25-hour, 1,000-Pomodoro, 1,000-hour, 10,000-hour, partial-Pomodoro, zero, and exact-checkpoint targets with no duplicate or above-target thresholds
+- [x] Repository and import tests cover new Journey creation, version-one reconciliation, stable earned routes, chronological backfill, duplicate and orphan legacy records, target raise and lower before and after earnings, backdated manual activity, and one session crossing several checkpoints
+- [x] Home, Journeys, Journey Detail, Session Complete, manual-entry, grid, and Milestone Detail tests prove the same nearest checkpoint, local segment percentage, final target, and multiple-crossing result
+- [x] Focused tests cover native file share, native text share, clipboard fallback, image download, cancellation, non-cancellation failures, duplicate activation, and missing or unearned records
+- [x] The seeded artifact and a maximum-content artifact are inspected at an actual 1200 by 630 pixels and contain only the approved persisted fields
+- [x] Affected UI verified in the browser, if applicable
+- [x] Mobile and desktop verified, if responsive UI changed
+- [x] New, in-progress, completed, imported, target-raised, target-lowered, multiple-crossing, and manual-backfill milestone states are verified in a real browser
+- [x] Keyboard, focus restoration, Escape, live feedback, 320-pixel width, and a 200 percent zoom equivalent are verified in the browser
+- [x] Sharing and fallback actions are verified not to mutate storage, navigate, upload data, or expose unrelated Journey fields
+- [x] No relevant console errors
 
 ## Notes
 
-<!-- Decisions, blockers, and scope changes -->
+- The user's refinement expands the not-yet-started sharing feature into one coherent milestone feature. The ladder must be realistic before its earned checkpoints are promoted for sharing.
+- The cadence applies Duolingo's useful product principle of quick early wins followed by small, clear units. At one Pomodoro per day, the largest normal gap is 25 days, so even a very long Journey keeps a checkpoint within a few weeks.
+- The confirmed cadence is 1, 3, 5, and 10 Pomodoros; 10-Pomodoro increments through 50; 25-Pomodoro increments thereafter; and the exact target. This is a 46-checkpoint path for the default 1,000-Pomodoro Journey.
+- Checkpoint progress is local to the current interval. For example, reaching 50 Pomodoros starts progress toward 75 Pomodoros at zero percent while the full Journey total still shows 50 completed Pomodoros.
+- Existing saved data is version-one data and must remain importable. Matching earned records are reused by Journey and threshold so their identifiers, timestamps, routes, and future share links do not change.
+- Earned historical milestones are never deleted when a target changes. Only the active future automatic ladder is recalculated, and off-ladder history is excluded from current and next guidance.
+- Automatic milestones remain factual, time-based progress markers. The pending decision about user-created outcome milestones is unrelated and remains unresolved.
+- This extends the existing earned-only Milestone Reached screen and its original Web Share and clipboard requirements with the product spec's recommended shareable progress image.
+- The artifact is a historical record of the earned milestone. It does not show live progress toward the next milestone, because that value can change after the milestone was reached.
+- All rendering and export work stays in the browser and uses existing platform primitives. No image library, server endpoint, account, or cloud storage is required.
+- The canonical product home page is included in the text summary for attribution and discovery. The persisted milestone route is never shared because its data exists only in the originating browser.
+- Native share capabilities differ by browser and operating system, so explicit copy and download paths remain usable alternatives rather than hidden emergency behavior.
+- The read-only sample reflects the automatic cadence for an honest preview but does not persist reconciliation or gain a share flow.
+- Out of scope: a Duolingo-style winding path redesign, XP, leagues, coins, badges, punitive streak mechanics, custom outcome milestones, public profiles, feeds, friends, leaderboards, public milestone pages, link previews backed by user data, social account integrations, cloud uploads, analytics, Journey-wide share cards, and editing or customizing the card.
+- 2026-08-23 test action: `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test` (43 files, 470 tests), `pnpm build`, and `git diff --check` passed. The added share-dialog interaction suite passes 7 tests, covering native file and text sharing, clipboard success and failure, download, cancellation, image failure recovery, and Escape focus restoration.
+- 2026-08-23 browser verification: earned milestone detail and Share milestone were checked at 1280x800, 320x568, and 640x400 equivalent widths. The dialog preview stayed within the viewport, reported a 1200x630 canvas, restored focus after Escape, and produced no console errors.
+- 2026-08-23 post-verification remediation: localized behavioral change to restore focus from the controlled share dialog. Re-ran `pnpm check`, TypeScript, focused milestone tests (14 tests), `pnpm build`, `git diff --check`, and the full suite; the later test-only clipboard-failure addition re-ran `pnpm check`, `git diff --check`, TypeScript, and the focused share suite (7 tests), reusing unaffected full-suite and build evidence.
+- The prior review recorded exhaustive ladder fixture extremes and the complete saved-data browser matrix as the remaining evidence gaps; the focused matrix and browser verification below close those gaps.
+- 2026-08-24 review: a real browser check found the share dialog canvas fully transparent (`getImageData` alpha count 0), and the downloaded `1000-pomodoros-first-pomodoro.png` was blank. The renderer's 100-block footer coordinates also overlapped rows 8–10.
+- 2026-08-24 remediation: classified as localized behavioral and rendering remediation. The dialog now tracks the portal-mounted canvas element before painting, the renderer clamps the final section to the target and places its footer below the computed grid, and regression tests cover portal painting, bounded sections, full-grid footer placement, duplicate activation, and caller-state preservation. Re-ran `pnpm check`, TypeScript, focused share tests (13 tests), the full suite (43 files, 475 tests), `pnpm build`, `git diff --check`, and browser checks at 1280px plus seeded, maximum 100-tomato, and long-name artifacts. The build ran after the source remediation; later test-only additions reran the unaffected test and type-check evidence. Browser checks confirmed 1200×630 dimensions, nontransparent output, no console errors, and unchanged route/storage after download and cancellation.
+- 2026-08-24 review: target edits left obsolete unearned generated milestones eligible for later awards, while Session Complete counted only the active ladder.
+- 2026-08-24 finding remediation: classified as localized behavioral persistence logic. `getAwardableJourneyMilestones` now returns only the reconciled active ladder, so obsolete unearned checkpoints cannot be reactivated and repository awards match Session Complete feedback. Added target-increase regressions for a non-standard exact checkpoint. Re-ran `pnpm check`, focused ladder/repository/Session Complete tests (108 passed), the full suite (43 files, 477 tests), TypeScript, `pnpm build` with 13 prerendered routes, and `git diff --check`; the existing browser evidence remains applicable because no UI rendering code changed.
+- 2026-08-24 test action: reran `pnpm check`, focused ladder/repository/Session Complete tests (108 passed), the full suite (43 files, 477 tests), TypeScript, `pnpm build` with 13 prerendered routes, and `git diff --check`. One initial parallel full-suite run reported a transient `SampleJourneyScreen` brand-click failure; the isolated test and clean full-suite rerun passed, so no product change was required.
+- 2026-08-24 review findings: Session Complete only derives grid milestone indexes for targets divisible by 25 (`src/features/focus/session-complete-screen.tsx:192-198`), so a valid partial-Pomodoro exact target such as 1 hour is not marked in that surface even though Journey Detail and Milestone Detail mark its containing tomato. The share renderer uses rounded rectangles with a bottom-to-top fill (`src/features/milestones/milestone-share.ts:175-193`) instead of the shared tomato silhouette and left-to-right fill, so exported cards do not match the milestone screen. These are localized behavioral/rendering blockers; status remains `In Progress`.
+- 2026-08-24 finding remediation: classified as localized behavioral and rendering changes. Session Complete now maps every active checkpoint to its containing Pomodoro index, including partial-Pomodoro exact targets, while deduplicating checkpoints in the same tomato. The share card now draws the shared tomato silhouette with a left-to-right fill and final-milestone notch rather than rounded progress blocks. Added regression coverage for partial-target completion marking, tomato path/fill geometry, and route/storage stability across native file and text share, copy, download, cancellation, retry, and failure branches. Re-ran `pnpm check` and the focused Session Complete/share suites (33 tests); prior full-suite, build, and browser evidence remains applicable for unaffected paths, with renderer semantics covered by the focused canvas assertions.
+- 2026-08-24 remediation verification: `pnpm check`, focused Session Complete/share tests (33 passed), full `pnpm exec vitest run --passWithNoTests --reporter=dot` (43 files, 479 passed), `pnpm exec tsc --noEmit`, `pnpm build` (13 prerendered routes), and `git diff --check` passed. A real browser preview at 1200×630 produced an opaque PNG with the tomato silhouette, outline, stem, milestone notch, and left-to-right progress fill; the downloaded PNG was inspected at the same dimensions. Download and dialog dismissal left the route and local storage unchanged, and the browser reported no errors.
+- 2026-08-24 remediation review: no new implementation, accessibility, regression, or scope findings remain. Status stays `In Progress` because the exhaustive ladder-extreme fixture matrix and complete saved-data-state browser matrix are still unchecked; verdict is `Needs Changes` for evidence completion only.
+- 2026-08-24 test action: `pnpm check` passed; focused milestone ladder/repository/Session Complete/detail/share suites passed (6 files, 132 tests); `pnpm test` passed (43 files, 479 tests); `pnpm exec tsc --noEmit`, `pnpm build` (13 prerendered routes), and `git diff --check` passed. Browser verification at 1280×800 and 320×568 confirmed a 1200×630 opaque share canvas, successful PNG download, no horizontal overflow, unchanged route/storage, and zero console errors. The two previously documented evidence gaps remain unchecked.
+- 2026-08-24 review action: inspected the complete tracked and untracked feature diff, including the ladder/reconciliation module, repository integration, shared progress surfaces, Session Complete, milestone detail, share renderer, dialog, and regression suites. `pnpm check` passed; all 25 acceptance criteria remain checked, with no concrete bug, accessibility, regression, dependency, or scope finding. The two verification gaps remain unchecked, so status stays `In Progress` and the verdict is `Needs Changes` for evidence completion only.
+- 2026-08-24 evidence completion: Added an explicit ladder boundary matrix for 1-hour, 10-hour, 25-hour, 1,000-Pomodoro, 1,000-hour, 10,000-hour, partial-Pomodoro, zero, and exact-checkpoint targets; 16 focused tests passed with positive, unique, ordered, and target-bounded thresholds. Real-browser verification covered new, in-progress, completed, imported through Settings replacement, target-raised, target-lowered, multiple-crossing, and manual-backfill states. The browser state was restored to the original earned milestone route afterward; the final browser check reported no console errors.
+- 2026-08-24 review action: Rechecked the complete tracked and untracked feature diff against all 25 acceptance criteria, including the ladder, reconciliation, target editing, session completion, milestone detail, share renderer, dialog, and regression suites. `pnpm check`, `git diff --check`, the focused ladder matrix (16 tests), and `pnpm test` (43 files, 488 tests) passed; existing TypeScript, build, and browser evidence remains applicable after the test/documentation-only follow-up. No concrete bug, accessibility, regression, dependency, or scope finding remains. Status is `Ready to Commit`; verdict: `Ready to Commit`.
 
 ## History
 

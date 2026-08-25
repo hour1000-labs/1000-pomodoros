@@ -108,12 +108,14 @@ describe('JourneysScreen', () => {
     const journeyLink = within(activeSection).getByRole('link', {
       name: 'View Learn guitar Journey',
       description:
-        '17 hours 55 minutes focused. Next step: Practice the F chord transition. Current milestone: 25 focused hours. 72% complete.',
+        '17 hours 55 minutes focused. Next step: Practice the F chord transition. Next checkpoint: 20 hours 50 minutes focused. 30% complete.',
     });
     expect(journeyLink.getAttribute('href')).toBe(`/journeys/${LEARN_GUITAR_JOURNEY_ID}`);
     expect(within(activeSection).getByText('17 hours 55 minutes focused')).toBeTruthy();
     expect(within(activeSection).getByText('Practice the F chord transition')).toBeTruthy();
-    expect(within(activeSection).getByText('Current milestone: 25 focused hours')).toBeTruthy();
+    expect(
+      within(activeSection).getByText('Next checkpoint: 20 hours 50 minutes focused')
+    ).toBeTruthy();
 
     const startLink = within(activeSection).getByRole('link', {
       name: 'Start 25:00 for Practice the F chord transition in Learn guitar',
@@ -182,7 +184,7 @@ describe('JourneysScreen', () => {
       within(activeSection).getByRole('link', {
         name: 'View Write a book Journey',
         description:
-          '0 minutes focused. Next step: Add your next action. Current milestone: Journey target. 0% complete.',
+          '0 minutes focused. Next step: Add your next action. Next checkpoint: First Pomodoro. 0% complete.',
       })
     ).toBeTruthy();
     expect(
@@ -206,7 +208,7 @@ describe('JourneysScreen', () => {
       within(inactiveSection).getByRole('link', {
         name: 'View Learn Spanish Journey (paused)',
         description:
-          '0 minutes focused. Next step: Next action for Learn Spanish. Current milestone: Journey target. 0% complete.',
+          '0 minutes focused. Next step: Next action for Learn Spanish. Next checkpoint: First Pomodoro. 0% complete.',
       })
     ).toBeTruthy();
 

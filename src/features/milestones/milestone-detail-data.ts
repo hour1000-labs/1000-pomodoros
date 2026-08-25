@@ -1,3 +1,4 @@
+import { getJourneyMilestoneLadder } from '@/lib/milestone-ladder';
 import type { AppState, Journey, Milestone } from '@/lib/models';
 import { getFocusedMinutes, POMODORO_MINUTES } from '@/lib/progress';
 
@@ -34,16 +35,9 @@ export function deriveMilestoneDetailData(
 
   const focusedMinutes = getFocusedMinutes(state.focusSessions, journey.id);
   const nextMilestone =
-    state.milestones
-      .filter(
-        (candidate) =>
-          candidate.journeyId === journey.id &&
-          candidate.targetFocusedMinutes > milestone.targetFocusedMinutes
-      )
-      .sort(
-        (left, right) =>
-          left.targetFocusedMinutes - right.targetFocusedMinutes || left.id.localeCompare(right.id)
-      )[0] ?? null;
+    getJourneyMilestoneLadder(journey, state.milestones).find(
+      (candidate) => candidate.targetFocusedMinutes > milestone.targetFocusedMinutes
+    ) ?? null;
   const nextSectionMinutes =
     nextMilestone === null
       ? 0

@@ -52,6 +52,22 @@ confirmed requirements from questions that still need an explicit decision.
   Session Complete, Milestone detail, retained demos, design documentation, and
   UI verification.
 
+### 2026-08-22 — Tangible automatic milestone ladder
+
+- Status: Confirmed
+- Decision: Every Journey uses factual automatic checkpoints at 1, 3, 5, and
+  10 Pomodoros; every 10 Pomodoros through 50; every 25 Pomodoros after 50; and
+  the exact Journey target as the final milestone. Progress toward the next
+  checkpoint is measured from the previously reached checkpoint, while full
+  Journey progress remains visible separately.
+- Reason: Quick early wins and small later units make a long target feel
+  achievable without introducing artificial XP, currencies, or competition.
+  A 25-Pomodoro maximum gap stays reachable within a few weeks at one Pomodoro
+  per day.
+- Affects: Journey creation, saved-data reconciliation and import, target edits,
+  session completion, manual activity, Journey summaries and progress, milestone
+  detail and sharing, sample data, and milestone verification.
+
 ### Next steps
 
 - Each Journey has an ordered list with the current next step at the top.
@@ -63,6 +79,18 @@ confirmed requirements from questions that still need an explicit decision.
 - A focus session of at least five minutes on any Journey maintains the streak.
 - Weekly goals are included.
 - Completion animation should be subtle.
+
+### 2026-08-22 — Shareable milestone progress
+
+- Status: Confirmed
+- Decision: Earned milestones are shareable in version one through a branded
+  progress image and a concise text summary. Use native browser sharing where
+  available, with explicit image download and clipboard alternatives.
+- Reason: A portable record celebrates real effort and helps users share the
+  product organically without adding profiles, competition, or a social
+  network.
+- Affects: Earned milestone detail, share-card rendering, native sharing,
+  clipboard and download fallbacks, accessibility, and milestone verification.
 
 ### Business
 
@@ -90,10 +118,6 @@ Resolve these before implementing a feature they materially affect.
 
 - Decide whether users can schedule next steps.
 - Decide where and how prominently completed next steps appear.
-
-### Motivation
-
-- Decide whether milestone sharing belongs in version one or a later release.
 
 ### Business
 

@@ -14,6 +14,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAppState } from '@/hooks/use-app-state';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import { getLocalDateKeyFromTimestamp } from '@/lib/local-date';
+import {
+  deriveMilestoneProgress,
+  getJourneyMilestoneLadder,
+  getMilestonesCrossed,
+} from '@/lib/milestone-ladder';
 import type { AppState, FocusSession, Journey, Milestone, NextStep } from '@/lib/models';
 import { deriveJourneyProgress, getFocusedMinutes, POMODORO_MINUTES } from '@/lib/progress';
 import { appRepository, SESSION_REFLECTION_MAX_LENGTH } from '@/lib/repository';
@@ -35,6 +40,7 @@ export interface SessionCompletionContext {
   milestoneTargetMinutes: number;
   milestonePercentage: number;
   crossedMilestone: Milestone | null;
+  crossedMilestones: Milestone[];
   gridTotalPomodoros: number;
   gridStartIndex: number;
   gridRenderLimit: number;
@@ -138,22 +144,15 @@ export function resolveSessionCompletion(
     [...sessionsCompletedBefore, session],
     journey.id
   );
-  const journeyMilestones = state.milestones
-    .filter((milestone) => milestone.journeyId === journey.id)
-    .sort((left, right) => left.targetFocusedMinutes - right.targetFocusedMinutes);
-  const crossedMilestone =
-    journeyMilestones
-      .filter(
-        (milestone) =>
-          milestone.earnedAt !== null &&
-          previousFocusedMinutes < milestone.targetFocusedMinutes &&
-          focusedMinutesAfterSession >= milestone.targetFocusedMinutes
-      )
-      .at(-1) ?? null;
-  const nextMilestone = journeyMilestones.find(
-    (milestone) => milestone.targetFocusedMinutes > progress.focusedMinutes
+  const journeyMilestones = getJourneyMilestoneLadder(journey, state.milestones);
+  const crossedMilestones = getMilestonesCrossed(
+    journeyMilestones,
+    previousFocusedMinutes,
+    focusedMinutesAfterSession
   );
-  const displayedMilestone = crossedMilestone ?? nextMilestone ?? null;
+  const crossedMilestone = crossedMilestones.at(-1) ?? null;
+  const milestoneProgress = deriveMilestoneProgress(journeyMilestones, progress.focusedMinutes);
+  const displayedMilestone = crossedMilestone ?? milestoneProgress.currentMilestone ?? null;
   const milestoneTargetMinutes = Math.max(
     progress.focusedMinutes,
     displayedMilestone?.targetFocusedMinutes ?? journey.targetMinutes
@@ -184,21 +183,19 @@ export function resolveSessionCompletion(
     totalPomodoros: progress.totalPomodoros,
     milestoneLabel: displayedMilestone?.name ?? 'Journey target',
     milestoneTargetMinutes,
-    milestonePercentage:
-      milestoneTargetMinutes === 0
-        ? 0
-        : Math.min(100, (progress.focusedMinutes / milestoneTargetMinutes) * 100),
+    milestonePercentage: crossedMilestone !== null ? 100 : milestoneProgress.percentage,
     crossedMilestone,
+    crossedMilestones,
     gridTotalPomodoros,
     gridStartIndex,
     gridRenderLimit: Math.min(GRID_SECTION_SIZE, gridTotalPomodoros - gridStartIndex),
-    milestoneIndexes: journeyMilestones
-      .filter(
-        (milestone) =>
-          milestone.targetFocusedMinutes % POMODORO_MINUTES === 0 &&
-          milestone.targetFocusedMinutes <= milestoneTargetMinutes
-      )
-      .map((milestone) => milestone.targetFocusedMinutes / POMODORO_MINUTES - 1),
+    milestoneIndexes: [
+      ...new Set(
+        journeyMilestones
+          .filter((milestone) => milestone.targetFocusedMinutes <= milestoneTargetMinutes)
+          .map((milestone) => Math.ceil(milestone.targetFocusedMinutes / POMODORO_MINUTES) - 1)
+      ),
+    ],
     highlightedIndexes: Array.from(
       { length: Math.max(0, highlightedEnd - highlightedStart) },
       (_, index) => highlightedStart + index
@@ -246,6 +243,10 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
   const journeyTargetPomodoros = context.journey.targetMinutes / POMODORO_MINUTES;
   const remainingMinutes = Math.max(0, context.milestoneTargetMinutes - context.focusedMinutes);
   const streakFeedback = formatSessionStreakFeedback(context.streakImpact);
+  const crossedMilestoneFeedback =
+    context.crossedMilestones.length > 1
+      ? `${context.crossedMilestones.length} milestones reached in this session.`
+      : null;
 
   function saveReflection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -298,6 +299,10 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
 
             {streakFeedback ? (
               <p className="-mt-4 mb-8 font-bold text-ink/65 text-sm">{streakFeedback}</p>
+            ) : null}
+
+            {crossedMilestoneFeedback ? (
+              <p className="-mt-4 mb-8 font-bold text-ink/65 text-sm">{crossedMilestoneFeedback}</p>
             ) : null}
 
             <div className="mb-8 border-ink/8 border-y py-5">
@@ -457,6 +462,11 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
                 ? '1 newly earned Pomodoro is outlined.'
                 : `${context.highlightedIndexes.length} newly earned Pomodoros are outlined.`}
             </p>
+            {context.crossedMilestones.length > 1 ? (
+              <p className="mt-2 mb-0 text-ink/60 text-sm">
+                Every checkpoint crossed is now part of your Journey history.
+              </p>
+            ) : null}
           </section>
         </div>
 

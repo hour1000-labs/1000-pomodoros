@@ -8,14 +8,13 @@ import { RecoverableErrorState } from '@/components/shared/recoverable-error-sta
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAppState } from '@/hooks/use-app-state';
+import { createAutomaticMilestone, getAutomaticMilestoneTargets } from '@/lib/milestone-ladder';
 import type { Journey, Milestone, NextStep, OnboardingDraft } from '@/lib/models';
 import { getNextStepError, NEXT_STEP_MAX_LENGTH } from '@/lib/next-step';
 import { appRepository } from '@/lib/repository';
 
 import { OnboardingLayout } from './components/onboarding-layout';
 
-const FIRST_MILESTONE_POMODOROS = 10;
-const MINUTES_PER_POMODORO = 25;
 const LEARN_GUITAR_SAMPLE_STEP = 'Practice the F chord transition';
 type CompletionDestination = { journeyId: string; nextStepId: string };
 
@@ -39,6 +38,8 @@ export function createOnboardingRecords(
 ): { journey: Journey; nextStep: NextStep; milestone: Milestone } {
   const suffix = getRecordSuffix(draft);
   const journeyId = `journey-onboarding-${suffix}`;
+  const firstMilestoneTarget =
+    getAutomaticMilestoneTargets(draft.targetMinutes)[0] ?? draft.targetMinutes;
 
   return {
     journey: {
@@ -61,13 +62,7 @@ export function createOnboardingRecords(
       createdAt: completedAt,
       completedAt: null,
     },
-    milestone: {
-      id: `milestone-onboarding-${suffix}-10-pomodoros`,
-      journeyId,
-      name: '10 pomodoros',
-      targetFocusedMinutes: FIRST_MILESTONE_POMODOROS * MINUTES_PER_POMODORO,
-      earnedAt: null,
-    },
+    milestone: createAutomaticMilestone(journeyId, firstMilestoneTarget),
   };
 }
 

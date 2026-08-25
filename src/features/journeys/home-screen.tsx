@@ -129,7 +129,7 @@ function HomeContent({ now, state }: { now: Date; state: AppState }) {
               journeyId={summary.journey.id}
               name={summary.journey.name}
               focusedTime={formatFocusedDuration(summary.progress.focusedMinutes)}
-              milestoneLabel={`Current milestone: ${
+              milestoneLabel={`Next checkpoint: ${
                 summary.currentMilestone?.name ?? 'Journey target'
               }`}
               milestonePercent={summary.currentMilestonePercentage}
