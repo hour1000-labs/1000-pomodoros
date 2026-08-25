@@ -10,16 +10,7 @@ import { PublicLayout } from './components/public-layout';
 
 export function LandingPage() {
   return (
-    <PublicLayout
-      headerAction={
-        <div className="flex w-full items-center justify-between gap-2 min-[32rem]:w-auto">
-          <PrimaryButton asChild size="sm">
-            <Link to="/onboarding/journey">Start a Journey</Link>
-          </PrimaryButton>
-          <ImportSavedData compact confirmBeforeImport={false} />
-        </div>
-      }
-    >
+    <PublicLayout headerAction={<ImportSavedData compact confirmBeforeImport={false} />}>
       <div className="space-y-20 md:space-y-28">
         {/* Hero Section & Product Preview */}
         <section

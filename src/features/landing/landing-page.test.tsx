@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createSeedAppState } from '@/lib/mock-data';
@@ -61,10 +61,23 @@ describe('LandingPage', () => {
       )
     ).toBeTruthy();
 
-    // Repeated conversion actions use one CTA family and the same destination.
-    expect(screen.getByRole('link', { name: 'Start a Journey' }).getAttribute('href')).toBe(
-      '/onboarding/journey'
-    );
+    // The header recedes while the hero and closing section each keep one conversion action.
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByRole('link', { name: /Start/ })).toBeNull();
+    const hero = screen.getByRole('region', {
+      name: 'Turn focused work into visible progress',
+    });
+    expect(
+      within(hero).getByRole('link', { name: 'Start your first Journey' }).getAttribute('href')
+    ).toBe('/onboarding/journey');
+    const closingCta = screen.getByRole('region', {
+      name: 'Your progress starts with one Journey',
+    });
+    expect(
+      within(closingCta)
+        .getByRole('link', { name: 'Start your first Journey' })
+        .getAttribute('href')
+    ).toBe('/onboarding/journey');
     const onboardingLinks = screen.getAllByRole('link', {
       name: 'Start your first Journey',
     });
@@ -78,8 +91,16 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('link', { name: 'Explore a sample Journey' }).getAttribute('href')
     ).toBe('/sample');
-    const importButton = screen.getByRole('button', { name: 'Import saved progress' });
-    expect(importButton.textContent).toContain('Import saved progress');
+    const importButton = within(header).getByRole('button', { name: 'Import saved progress' });
+    expect(importButton.getAttribute('aria-label')).toBe('Import saved progress');
+    const narrowImportLabel = within(importButton).getByText('Import', { selector: 'span' });
+    expect(narrowImportLabel.getAttribute('aria-hidden')).toBe('true');
+    expect(narrowImportLabel.className).toContain('sm:hidden');
+    const wideImportLabel = within(importButton).getByText('Import saved progress', {
+      selector: 'span',
+    });
+    expect(wideImportLabel.getAttribute('aria-hidden')).toBe('true');
+    expect(wideImportLabel.className).toContain('hidden sm:inline');
     expect(screen.queryByRole('button', { name: /Export/ })).toBeNull();
 
     // Embedded Product Preview Frame checks

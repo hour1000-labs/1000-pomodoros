@@ -165,11 +165,20 @@ export function ImportSavedData({
           )}
         >
           <FileUp aria-hidden="true" className={compact ? 'hidden sm:block' : undefined} />
-          {compact
-            ? 'Import saved progress'
-            : isReading
-              ? 'Reading backup…'
-              : 'Choose backup to import'}
+          {compact ? (
+            <>
+              <span aria-hidden="true" className="sm:hidden">
+                Import
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                Import saved progress
+              </span>
+            </>
+          ) : isReading ? (
+            'Reading backup…'
+          ) : (
+            'Choose backup to import'
+          )}
         </Button>
       )}
       <input
