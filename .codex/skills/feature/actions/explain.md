@@ -1,39 +1,19 @@
-# Explain Action
+# Explain the feature
 
-Explain the implementation in terms of the documented goal and acceptance
-criteria. This action is read-only.
+Keep this action read-only. Compare the brief with the implementation,
+including committed, pending and new files when available. Separate unrelated
+work and flag uncertainty about ownership or the starting point.
 
-## Steps
+Lead with what changes for the user. Trace a representative request or
+interaction from entry point through the relevant components, state, data
+and external boundaries to the result. Explain where errors are handled and
+why consequential design choices were made. Distinguish documented reasons
+from inferred tradeoffs.
 
-1. Read `context/current-feature.md` and identify the feature branch base.
-2. Inspect tracked and untracked feature files. Do not assume
-   `git diff main --name-only` captures the full change set.
-3. Exclude unrelated pre-existing changes and explicitly note any file whose
-   ownership is uncertain.
-4. For each feature file, state:
-   - whether it is new, modified, or deleted;
-   - what changed and why;
-   - which acceptance criterion it supports;
-   - any important data flow, component boundary, or framework pattern.
-5. End with the overall control/data flow and note any incomplete criteria or
-   verification gaps. Do not present intended behavior as verified behavior.
+Account for added, changed and removed files, grouping related ones by
+responsibility. Link them to the criteria they support and cite useful
+locations. Connect the important behavior to tests or observed outcomes.
 
-## Output Format
-
-## Files Changed
-
-**path/to/file.ts** (new) — Acceptance criterion: `<criterion>`
-
-Brief explanation of what this file does and why it was added.
-
-**path/to/other.ts** (modified) — Acceptance criterion: `<criterion>`
-
-What changed and why.
-
-## How It All Connects
-
-Brief summary of the data/control flow between these files.
-
-## Remaining Gaps
-
-- Unchecked criteria, skipped verification, or `None`.
+Close with any unmet criteria, unverified behavior, compatibility or rollout
+concerns and the next unfinished step. Distinguish implementation, review
+and actual delivery.

@@ -1,40 +1,35 @@
-# Load Action
+# Load the brief
 
-Use this action to translate a source specification or inline request into
-`context/current-feature.md`. Do not implement application code during this
-action.
+Resolve the input as an explicit path, a unique spec name using project
+conventions, or an inline description. Clarify missing paths, ambiguous
+matches or absent input. Preserve the original source and distinguish
+confirmed requirements from examples, proposals and assumptions.
 
-## Steps
+Check existing decisions, affected behavior and dependencies for conflicts.
+Resolve routine details from the project. Ask before finalizing when an
+unresolved choice materially affects behavior, data, scope or acceptance.
+State the decision needed and its consequence.
 
-1. Read `context/ai-interaction.md`, `context/decisions.md`, and
-   `context/current-feature.md`.
-2. Resolve the text after `load`:
-   - If empty, stop and report: `feature load requires a spec path, spec name, or inline description.`
-   - If it is an existing path, read that file.
-   - Otherwise, check `context/features/<name>.md` and `context/fixes/<name>.md`.
-   - If no file matches, treat the full text as an inline description.
-3. Determine whether another feature is active:
-   - The exact H1 `# Current Feature: <feature name>` is the empty-state sentinel
-     and may be replaced.
-   - Any H1 containing a real feature name is active, regardless of status. Do
-     not overwrite it unless the user explicitly asks to replace it.
-4. Rewrite the active-feature portion using the exact template structure:
-   - H1: concise feature name.
-   - Description: one sentence defining the change.
-   - Status: `Not Started`.
-   - Goal: one user-visible outcome, not an implementation task.
-   - Acceptance Criteria: independent, testable `- [ ]` items.
-   - Plan: ordered implementation steps; each step must support at least one criterion.
-   - Verification: retain the standard checks and add feature-specific checks when needed.
-   - Notes: constraints, dependencies, assumptions, exclusions, and unresolved questions.
-   - History: preserve byte-for-byte; never add an entry during `load`.
-5. Check `context/decisions.md`. Do not invent requirements. If a pending decision
-   materially changes this feature's behavior or acceptance criteria, stop and
-   ask the user to resolve it before finalizing the working file. Unrelated
-   pending decisions do not block the feature.
-6. Report the feature name, goal, acceptance criteria, and any unresolved blocker.
+Check the target workspace for active work, including paused and unstarted
+briefs. Never overwrite an occupied file, replace active scope or reset
+progress without explicit authorization. Recheck after switching workspaces.
 
-## Completion Gate
+## What the brief must establish
 
-The action is complete only when the file has every required section, contains
-no placeholder acceptance criteria or plan items, and the status is `Not Started`.
+- Name, source, initial status and the observable outcome for the user.
+- Independent, testable criteria. Identify behavior to preserve, relevant
+  failure cases and explicit exclusions. For a fix, capture the reproduction,
+  actual result and expected result.
+- An ordered plan linking each step to a criterion. Identify prerequisites,
+  approval points and dependencies that can block implementation.
+- How to prove each criterion and what result to expect. Identify the primary
+  workflow, its highest-risk failure paths and which existing tests cover
+  them. Plan for gaps. Separate project checks from delivery requirements.
+- Constraints, assumptions, unresolved issues and the comparison baseline
+  (branch and base revision when applicable).
+
+Keep the brief proportional to the task. Before handing off, confirm it
+reflects the source, every criterion has a way to verify it, checks are
+initially open, and no placeholder or unresolved blocker hides a requirement.
+Preserve prior history. Report the goal, criteria and blockers. Load alone
+changes only the brief.

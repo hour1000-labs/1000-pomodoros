@@ -1,80 +1,48 @@
-# Complete Action
+# Complete the feature
 
-Complete and integrate a feature only after its documented gates pass. An
-explicit `feature complete` request authorizes the standard local integration
-sequence below: commit, merge to `main`, record/reset the feature, delete the
-local feature branch, and push `main`. Obtain separate confirmation for a pull
-request, force operation, remote-branch deletion, or other workflow variation.
+Use the user's explicit request and the project's definition of completion.
+Honor narrower instructions. Without an authorized delivery sequence,
+provide a verified handoff and leave the workspace intact. Readiness alone
+never authorizes committing, publishing, merging, deploying or deleting.
 
-## Preconditions
+## Verify before acting
 
-- Read `context/ai-interaction.md` and `context/current-feature.md`.
-- Status is `Ready to Commit`.
-- Every acceptance criterion is checked.
-- Every applicable verification item is checked.
-- `review` has no blocking findings.
-- The current branch is the documented feature branch, not `main`.
-- `git status` has been inspected and unrelated user changes are excluded.
+- Confirm the matching brief has passed review, every criterion and applicable
+  check is satisfied, and no blocker remains. Compare the exact deliverable
+  with the reviewed work, including changes made after review.
+- Inspect the workspace and intended destination. For Git, verify branch,
+  base, outgoing commits, index, unstaged and untracked files. Preserve
+  unrelated work throughout, including changes already staged.
+- Check required approvals, release prerequisites and any automatic effects
+  of the proposed operation. Stop before a step that exceeds authorization.
 
-If any precondition fails, stop and report the exact unmet item. Do not bypass a
-gate by editing a checkbox during this action.
+If evidence is missing or stale, the target is wrong or changes cannot be
+safely separated, stop before staging or delivery. Report the exact gap and
+the testing or review needed. Never edit a checkbox or status to bypass a gate.
 
-## Steps
+## Deliver and verify
 
-1. Summarize the files to be committed. Preserve and exclude unrelated user
-   changes throughout branch switches and commits.
-2. Stage only files belonging to the feature; never use broad staging when
-   unrelated changes are present.
-3. Commit with a lowercase Conventional Commit message in `type: description`
-   format. Choose the most specific applicable type:
-   - `feat:` for new user-visible behavior.
-   - `fix:` for a bug fix.
-   - `refactor:` for behavior-preserving code restructuring.
-   - `chore:` for tooling or project housekeeping.
-   - `docs:`, `test:`, `perf:`, `build:`, or `ci:` when that is the primary
-     scope.
-   Never use an unprefixed subject such as `Add ...` or `Record ...`.
-4. Switch to local `main` and merge the documented feature branch. Prefer a
-   fast-forward merge and stop rather than forcing or rewriting history if it
-   cannot fast-forward.
-5. After the successful merge, append one entry to the end of `## History`:
+Follow the authorized sequence. Stage only intended changes when applicable.
+Inspect the final source changes for omitted regression tests.
+Confirm each result at its destination before
+dependent operations. Separate submitted, integrated, published and deployed
+states. Check required CI, installed artifacts or live behavior when those
+are part of the requested outcome.
 
-   ```markdown
-   ### YYYY-MM-DD — <feature name>
+Archive or reset the brief only at the project's confirmed completion point.
+Preserve earlier history. Before authorized branch cleanup, verify the work
+is retained at the intended destination. Never force through a conflict.
 
-   - Branch: `codex/feature/<feature-name>`
-   - Summary: <concise user-visible result>
-   - Verification: <commands and manual checks that actually passed>
-   ```
+## Recover and report
 
-6. Reset the active portion of `current-feature.md` to the template:
-   - H1 uses `<feature name>` placeholder.
-   - One-sentence description returns to its instructional comment.
-   - Status is `Not Started`.
-   - Goal is empty except for its comment.
-   - Acceptance Criteria and Plan use their placeholder items.
-   - Verification restores the standard unchecked checklist.
-   - Notes is empty except for its comment.
-   - History retains all entries, including the new entry.
-7. Commit the history/reset separately on `main` with
-   `docs: record <feature name> completion`.
-8. Delete the merged local feature branch with the safe branch-delete operation.
-9. Push `main` to its configured remote.
-10. Delete a remote feature branch only when the user explicitly requests it;
-    remote deletion is not part of the standard sequence.
+On failure or interruption, preserve recoverable work. Before retrying,
+inspect local and destination state, including any completed history update.
+If the brief has already been reset, verify the reviewed snapshot and
+completion record for the original task.
+Resume at the first unconfirmed step without duplicating commits, releases
+or records. If an earlier operation may have succeeded, reconcile its result
+before repeating it. Stop when the outcome cannot be determined safely.
 
-The required standard order is:
-
-```text
-commit feature -> merge to main -> commit history/reset -> delete local branch -> push main
-```
-
-Do not delete the local feature branch until both feature commits are reachable
-from local `main`. If the push fails, keep local `main` intact and report the
-failure; the merged work remains recoverable from `main`.
-
-## Completion Gate
-
-Report commit identifiers, integration result, push result, branch cleanup, and
-the appended History entry. Distinguish actions completed from actions skipped or
-awaiting approval.
+Report what was delivered and where, relevant identifiers, verification
+results, history and cleanup outcomes, and any pending approvals or failures.
+Give the next safe step when delivery is incomplete.

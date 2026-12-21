@@ -1,54 +1,61 @@
-# Test Action
+# Test the feature
 
-Verify the feature using the requirements in `## Acceptance Criteria` and
-`## Verification`. Never claim a check passed unless it was run or directly
-observed in the current workflow.
+For verification alone, limit edits to the brief and relevant tests unless
+the user requests read-only inspection. Report product or packaging defects
+for remediation. During an implementation task, fix them outside this action
+and repeat verification and review.
 
-## Steps
+Derive the actual commands, working directories and prerequisites from local
+instructions, task definitions, test conventions and CI. Respect required
+prechecks and their order. Run the full required baseline for initial
+verification, including applicable static checks, suites and builds.
 
-1. Read `context/ai-interaction.md`, `context/current-feature.md`, and the scripts
-   in `package.json`.
-2. Inspect changed logic and existing test conventions before writing tests.
-3. Add or update focused Vitest tests when changed behavior is meaningfully
-   testable. Cover important success, failure, and boundary cases. Do not add
-   low-value tests merely to increase test count, and do not restrict testing to
-   server actions or utilities when other behavior warrants coverage.
-4. For initial feature verification, run the repository's actual baseline
-   scripts:
+## Regression coverage
 
-   ```bash
-   pnpm check
-   pnpm test
-   pnpm build
-   ```
+For changed behavior, require repeatable automated tests in the project's
+suite for the primary workflow and its highest-risk failure paths wherever
+the project supports them. Reuse adequate tests and add or extend missing
+cases within the authorized scope. For fixes, reproduce the defect with the
+test when feasible and confirm the same case passes after the fix.
 
-5. If files changed after verification evidence was recorded, including after a
-   failed test or review, inspect the remediation diff and use the
-   post-verification revalidation policy in `context/ai-interaction.md`:
-   - Classify the remediation as documentation-only, proven non-semantic,
-     localized behavioral, or broad/high-risk based on potential impact.
-   - Run `pnpm check` and `git diff --check` for every class.
-   - Run the additional targeted or full checks required by that class.
-   - When uncertain, use the next higher-risk class.
-   - Record the class, rationale, checks rerun, and reused evidence under
-     `## Notes`.
-   - Do not automatically invalidate evidence that the remediation cannot
-     affect. Uncheck and rerun every item whose result could have changed.
-6. Perform applicable feature-specific verification:
-   - For UI changes, verify the affected flow in a real browser.
-   - For responsive UI, check mobile and desktop viewports.
-   - Inspect relevant browser and terminal output for errors.
-   - For non-UI behavior, exercise the affected success and failure paths when feasible.
-7. Update `## Verification` checkboxes only for checks that passed or for
-   previously recorded evidence shown to remain applicable. Add a concise
-   failure or skipped-check explanation under `## Notes`; do not delete or soften
-   a failed requirement.
-8. Update acceptance-criteria checkboxes only when the verification directly
-   proves them. Leave final readiness to `review`.
+Choose the smallest test that exercises the affected boundary. For changed
+UI interactions, drive the controls and assert visible outcomes when the
+project supports UI tests. For persistent changes, read back the saved
+result. On failure, assert relevant recovery behavior and what must remain
+unchanged. Run the tests and confirm the intended cases actually executed.
 
-## Output
+If a path lacks suitable automation, document the limitation, a reproducible
+alternative check, its result and residual risk. Use available automation
+for the parts it can cover. A one-off check cannot replace supported
+regression tests. If the runner is blocked, keep the required check open.
 
-Report commands and manual checks performed, their exact outcomes, tests added or
-changed, the remediation class and evidence-reuse rationale when applicable,
-failed or skipped checks, and the remaining unchecked items. Do not claim
-percentage coverage unless a coverage tool was actually run.
+## Prove the behavior
+
+- Map each criterion to its checks, expected results and relevant test cases.
+- Exercise the primary workflow through its real interface. Check relevant
+  boundaries, invalid inputs, failure and recovery, and nearby behavior that
+  must remain unchanged. Verify built output when packaging affects delivery.
+- For changed web flows, exercise a real browser, affected viewport sizes,
+  keyboard interaction and visible states. Inspect relevant runtime errors.
+  For services or data changes, check applicable permissions, persistence,
+  retries and compatibility using safe test data.
+- Distinguish simulated, local and live evidence. A passing unit test cannot
+  stand in for a required integration check.
+
+## After changes
+
+Follow project revalidation rules. If unspecified, compare the edits since
+verification separately from the whole feature and choose checks by impact.
+
+| Impact | Evidence to refresh |
+| --- | --- |
+| Documentation with no effect on output | Validate the affected documents and links. |
+| Demonstrably equivalent edits | Prove equivalence before reusing unaffected results. |
+| Bounded behavior change | Rerun targeted tests and affected flows. Rebuild if production output could change. |
+| Shared dependencies, persistence, permissions, build infrastructure or uncertain reach | Repeat the full baseline and applicable end-to-end checks. |
+
+Record the impact, commands, environment, expected and actual results,
+and why any reused evidence still applies. Record failures, skipped checks
+and missing prerequisites. Keep affected items open until proved. Never
+weaken a requirement to pass. Report what changed, what passed and what
+still needs verification.

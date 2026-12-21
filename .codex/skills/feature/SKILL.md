@@ -1,53 +1,52 @@
 ---
 name: feature
-description: Manage current feature workflow - start, review, test, explain, or complete
-argument-hint: load|start|review|test|explain|complete
+description: Plan, implement, verify and deliver a feature or bug fix. Use for feature load, start, test, review, explain and complete requests.
 ---
 
-# Feature Workflow
+# Feature workflow
 
-Manage one feature or fix from definition through completion. Follow
-`@context/ai-interaction.md` throughout the workflow: keep scope small, map every
-code change to an acceptance criterion, preserve existing patterns, and report
-only verification that was actually performed.
+Read the linked instructions as you enter each action. For `feature` alone,
+report the current state and available actions without editing. For a named
+action, stop after that action unless the user requested more.
 
-## Working File
+- [load](actions/load.md) — turn a spec or request into a testable brief.
+- [start](actions/start.md) — implement or resume the approved scope.
+- [test](actions/test.md) — exercise the feature and record evidence.
+- [review](actions/review.md) — assess each criterion and decide readiness.
+- [explain](actions/explain.md) — trace behavior and changes without editing.
+- [complete](actions/complete.md) — perform and confirm authorized delivery.
 
-@context/current-feature.md
+For an implementation request, continue from the first unfinished action
+through review. Respect earlier stopping points. On failure, keep the work
+in progress, fix in-scope causes and repeat test and review. Continue
+independent work when blocked. Proceed to completion only when requested.
 
-### Required Structure
+For a request limited to testing or review, including both together, report
+failures and keep the work in progress. That request alone does not authorize
+fixing the implementation, changing build settings or delivering the work.
 
-Keep every section in this order:
+## Project rules and state
 
-1. `# Current Feature: <feature name>`
-2. One-sentence description
-3. `## Status` — `Not Started`, `In Progress`, or `Ready to Commit`
-4. `## Goal` — user-visible outcome
-5. `## Acceptance Criteria` — testable checklist defining scope
-6. `## Plan` — ordered implementation steps
-7. `## Verification` — evidence checklist
-8. `## Notes` — decisions, blockers, scope changes, and follow-up work
-9. `## History` — append-only completed-feature entries, earliest to latest
+Use the instructions, tooling and delivery policy of the affected project
+or component. Respect pause instructions, approval limits and unrelated
+changes. Follow workspace and branch requirements before writing. Git is
+optional. Never infer permission for external actions from available tools.
 
-Do not rename, reorder, or remove these sections. Preserve instructional HTML
-comments when resetting the file. Never mark a checkbox complete without current
-evidence. The literal H1 `# Current Feature: <feature name>` is the empty-state
-sentinel and does not represent an active feature.
+Use the project's designated brief, template and status names. Preserve its
+structure, comments and history. Without a convention, use one local
+`.feature/<name>.md` per feature at the workspace root. Create it on load,
+locate it by scope on resume and report its path. Keep these working notes
+out of commits and published artifacts unless explicitly included. If files
+are disallowed or the user requests chat only, provide a self-contained
+brief in the conversation.
 
-## Task
+Record decisions and progress at meaningful milestones and before handoff.
+Include the source, baseline, work done, verification results, blockers and
+next unfinished step. Keep secrets and sensitive data out of the record.
 
-Execute the requested action: $ARGUMENTS
-
-| Action     | Description                                               |
-| ---------- | --------------------------------------------------------- |
-| `load`     | Convert a spec or description into the working-file format |
-| `start`    | Validate scope, create a branch, and begin implementation   |
-| `review`   | Compare the implementation with every acceptance criterion |
-| `test`     | Run relevant verification and record evidence               |
-| `explain`  | Explain changed files and how they satisfy the feature       |
-| `complete` | Commit and integrate only after all completion gates pass    |
-
-See [actions/](actions/) for detailed instructions.
-
-Before running an action, read its file in `actions/`. If no action is provided,
-list the available actions and the state in which each one should be used.
+Use local equivalents of `Not Started` → `In Progress` → `Ready`. Test and
+review require a defined scope and implementation. Only review grants
+readiness. Check criteria only with current implementation and verification
+evidence. Reopen affected items when the evidence changes.
+Record delivery separately from readiness. Follow the project's rules for
+archiving completed work.
