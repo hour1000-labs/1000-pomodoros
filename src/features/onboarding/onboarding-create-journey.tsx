@@ -108,10 +108,10 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
     <OnboardingLayout headerAction={exitAction}>
       <div className="mx-auto w-full max-w-[42rem]">
         <section className="w-full">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3">
             <p className="mb-0 shrink-0 font-bold text-ink/60 text-sm">1 of 4</p>
-            <span className="h-px w-24 bg-ink/20" aria-hidden="true">
-              <span className="block h-px w-1/4 bg-pomodoro-red" />
+            <span className="h-1 w-24 overflow-hidden rounded-sm bg-ink/20" aria-hidden="true">
+              <span className="block h-full w-1/4 bg-pomodoro-red" />
             </span>
           </div>
 
@@ -136,7 +136,7 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
               autoFocus={savedDraft?.journeyName.trim().length === 0 || savedDraft === null}
               aria-describedby={showValidation ? 'journey-name-error' : undefined}
               aria-invalid={showValidation}
-              className="h-14 rounded-xl border-ink/25 bg-card px-4 font-bold text-lg shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:text-xl"
+              className="h-14 rounded-[10px] border-ink/25 bg-card px-4 font-bold text-lg shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:text-xl"
               onBlur={() => setHasBlurred(true)}
               onChange={(event) => {
                 setJourneyName(event.target.value);
@@ -181,10 +181,10 @@ function JourneyForm({ state, startFresh }: { state: AppState; startFresh: boole
               </p>
             ) : null}
 
-            <div className="mt-9 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <PrimaryButton
                 type="submit"
-                className="min-w-36"
+                className="w-full sm:w-auto sm:min-w-36"
                 disabled={journeyName.trim().length === 0 || isSaving}
               >
                 {isSaving ? 'Saving…' : 'Choose this Journey'}

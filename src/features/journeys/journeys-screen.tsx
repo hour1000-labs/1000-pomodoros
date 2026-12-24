@@ -1,25 +1,33 @@
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-
 import { EmptyJourneyState } from '@/components/shared/empty-journey-state';
 import { Button } from '@/components/ui/button';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import type { AppState } from '@/lib/models';
+import { durationLabel } from '@/lib/remembered-duration';
 
 import { ApplicationLayout } from './components/application-layout';
 import { ApplicationStateBoundary } from './components/application-state-boundary';
 import { JourneyCard } from './components/journey-card';
 import { deriveJourneySummaryGroups, type JourneySummary } from './journey-summary-data';
 
-function JourneyGrid({ summaries }: { summaries: readonly JourneySummary[] }) {
+function JourneyGrid({
+  state,
+  summaries,
+}: {
+  state: AppState;
+  summaries: readonly JourneySummary[];
+}) {
   return (
-    <div className="grid gap-7 lg:grid-cols-2">
+    <div className="grid gap-5 lg:grid-cols-2">
       {summaries.map((summary) => (
         <JourneyCard
+          duration={durationLabel(state, summary.journey.id)}
           key={summary.journey.id}
           journeyId={summary.journey.id}
           name={summary.journey.name}
           focusedTime={formatFocusedDuration(summary.progress.focusedMinutes)}
+          goal={formatFocusedDuration(summary.progress.targetMinutes)}
           milestoneLabel={`Next checkpoint: ${summary.currentMilestone?.name ?? 'Journey target'}`}
           milestonePercent={summary.currentMilestonePercentage}
           nextStep={summary.currentStep}
@@ -38,7 +46,7 @@ function JourneysContent({ state }: { state: AppState }) {
     return (
       <ApplicationLayout>
         <header className="border-ink/8 border-b pb-6">
-          <h1 className="mb-0 font-extrabold text-4xl text-ink tracking-tight sm:text-5xl">
+          <h1 className="mb-0 font-extrabold text-3xl text-ink tracking-tight sm:text-4xl">
             Journeys
           </h1>
         </header>
@@ -51,11 +59,11 @@ function JourneysContent({ state }: { state: AppState }) {
 
   return (
     <ApplicationLayout>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-ink/8 border-b pb-6">
-        <h1 className="mb-0 font-extrabold text-4xl text-ink tracking-tight sm:text-5xl">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="mb-0 font-extrabold text-3xl text-ink tracking-tight sm:text-4xl">
           Journeys
         </h1>
-        <Button asChild variant="outline">
+        <Button asChild className="max-[360px]:px-3">
           <Link to="/onboarding/journey" search={{ fresh: true }}>
             <Plus aria-hidden="true" />
             Add Journey
@@ -64,14 +72,14 @@ function JourneysContent({ state }: { state: AppState }) {
       </header>
 
       {groups.active.length > 0 ? (
-        <section className="mt-10" aria-labelledby="active-journeys-heading">
+        <section className="mt-6" aria-labelledby="active-journeys-heading">
           <h2
             id="active-journeys-heading"
             className="mb-6 font-extrabold text-2xl text-ink tracking-tight sm:text-3xl"
           >
             Active Journeys
           </h2>
-          <JourneyGrid summaries={groups.active} />
+          <JourneyGrid state={state} summaries={groups.active} />
         </section>
       ) : null}
 
@@ -83,7 +91,7 @@ function JourneysContent({ state }: { state: AppState }) {
           >
             Other Journeys
           </h2>
-          <JourneyGrid summaries={groups.inactive} />
+          <JourneyGrid state={state} summaries={groups.inactive} />
         </section>
       ) : null}
     </ApplicationLayout>

@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
@@ -12,8 +14,8 @@ export function HomeWeeklyProgress({ weekly }: { weekly: WeeklyProgress | null }
   if (weekly === null) {
     return (
       <section aria-labelledby="weekly-progress-heading">
-        <Card className="h-full border border-ink/15 py-0 ring-0">
-          <CardContent className="flex h-full min-h-52 flex-col justify-center p-6">
+        <Card className="h-full rounded-[20px] border border-ink/10 py-0 shadow-xs ring-0">
+          <CardContent className="flex h-full min-h-36 flex-col justify-center p-6">
             <h2
               id="weekly-progress-heading"
               className="mb-3 font-bold text-2xl tracking-[-0.025em]"
@@ -21,6 +23,11 @@ export function HomeWeeklyProgress({ weekly }: { weekly: WeeklyProgress | null }
               No weekly goal
             </h2>
             <p className="mb-0 text-ink/60 text-sm">Focused sessions still count.</p>
+            <Button asChild variant="outline" size="sm" className="mt-4 self-start">
+              <Link to="/settings" hash="weekly">
+                Set a weekly goal
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </section>
@@ -34,9 +41,9 @@ export function HomeWeeklyProgress({ weekly }: { weekly: WeeklyProgress | null }
 
   return (
     <section aria-labelledby="weekly-progress-heading">
-      <Card className="h-full border border-ink/15 py-0 ring-0">
+      <Card className="h-full rounded-[20px] border border-ink/10 py-0 shadow-xs ring-0">
         <CardContent className="p-6">
-          <h2 id="weekly-progress-heading" className="mb-7 font-bold text-2xl tracking-[-0.025em]">
+          <h2 id="weekly-progress-heading" className="mb-4 font-bold text-xl tracking-[-0.025em]">
             This week
           </h2>
 
@@ -51,7 +58,7 @@ export function HomeWeeklyProgress({ weekly }: { weekly: WeeklyProgress | null }
           <Progress
             value={percent}
             aria-label={`Weekly goal: ${weekly.completedPomodoros} of ${weekly.targetPomodoros} pomodoros`}
-            className="h-2 rounded-none bg-ink/12 [&_[data-slot=progress-indicator]]:bg-pomodoro-red"
+            className="h-2 rounded-sm bg-ink/12 [&_[data-slot=progress-indicator]]:bg-pomodoro-red"
           />
 
           <dl className="mt-6 grid grid-cols-2 border-ink/15 border-t pt-4">

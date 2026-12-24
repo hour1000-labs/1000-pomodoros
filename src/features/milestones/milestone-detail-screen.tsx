@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-
 import { BrandMark } from '@/components/shared/brand-mark';
+import { Companion } from '@/components/shared/companion';
 import { FocusLayout } from '@/components/shared/focus-layout';
 import { LoadingState } from '@/components/shared/loading-state';
 import { MilestoneProgress } from '@/components/shared/milestone-progress';
@@ -98,8 +98,9 @@ function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId
           <header className="min-w-0">
             <p className="mb-4 font-bold text-ink/60 text-sm">Milestone reached</p>
             <p className="mb-4 font-bold text-lg [overflow-wrap:anywhere]">{journey.name}</p>
+            <Companion mood="medal" className="mx-auto mb-3 w-36 sm:w-48" />
             <h1
-              className="mb-5 max-w-[10ch] font-bold text-[clamp(3.5rem,18vw,7rem)] leading-[0.88] tracking-[-0.06em]"
+              className="mb-5 text-balance font-extrabold text-[clamp(2.5rem,12vw,4rem)] leading-[1.04] tracking-[-0.045em] lg:text-[clamp(2.5rem,4.5vw,4rem)]"
               id="milestone-title"
             >
               {formatFocusedDuration(milestone.targetFocusedMinutes)}
@@ -142,6 +143,7 @@ function MilestoneContent({ state, milestoneId }: { state: AppState; milestoneId
                 </header>
 
                 <PomodoroGrid
+                  summarize
                   className="max-w-[23rem]"
                   focusedMinutes={milestone.targetFocusedMinutes}
                   totalPomodoros={targetBlockCount}

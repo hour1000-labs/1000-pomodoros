@@ -134,7 +134,7 @@ function TargetOption({
   return (
     <label
       className={cn(
-        'relative grid min-h-20 cursor-pointer content-between rounded-2xl border p-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-24 sm:p-5',
+        'relative grid min-h-20 cursor-pointer content-between rounded-[10px] border p-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-24 sm:p-5',
         selected
           ? 'border-ink bg-ink text-paper shadow-sm'
           : 'border-ink/12 bg-card text-ink hover:border-ink/30 hover:bg-ink/[0.02]'
@@ -158,13 +158,20 @@ function TargetOption({
       <span
         className={cn(
           'mt-3 font-medium text-xs tabular-nums sm:text-sm',
-          selected ? 'text-paper/70' : 'text-ink/60'
+          selected ? 'text-paper/70' : 'text-ink/65'
         )}
       >
         {preset.detail}
+        {preset.id === '1000-pomodoros' && (
+          <span
+            className={cn('mt-1 block font-bold', selected ? 'text-paper' : 'text-pomodoro-red')}
+          >
+            The 1,000 Pomodoro Challenge
+          </span>
+        )}
       </span>
       {selected ? (
-        <span className="absolute top-3.5 right-3.5 grid size-5 place-items-center rounded-full bg-pomodoro-red text-paper">
+        <span className="absolute top-3.5 right-3.5 grid size-5 place-items-center rounded-[5px] bg-paper text-ink">
           <Check aria-hidden="true" className="size-3.5" />
         </span>
       ) : null}
@@ -219,7 +226,7 @@ export function TargetPicker({
         )}
       >
         <span className="font-bold">Custom</span>
-        <span className="text-ink/60 text-sm">Set your own hours</span>
+        <span className="text-ink/65 text-sm">Set your own hours</span>
         <input
           type="radio"
           name="target"
@@ -263,7 +270,7 @@ export function TargetPicker({
                 {customError}
               </p>
             ) : (
-              <p className="mb-0 text-ink/60 text-sm" id={`${messageIdPrefix}-helper`}>
+              <p className="mb-0 text-ink/65 text-sm" id={`${messageIdPrefix}-helper`}>
                 {customPomodoros === null
                   ? `Choose from ${formatNumber(MIN_CUSTOM_HOURS)} to ${formatNumber(MAX_CUSTOM_HOURS)} hours.`
                   : `${formatNumber(customPomodoros)} Pomodoros`}

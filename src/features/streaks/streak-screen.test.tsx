@@ -90,12 +90,76 @@ async function renderStreaks(state: AppState) {
 }
 
 describe('StreakScreen', () => {
+  it('rejects unrepresentable manual start dates without writing and allows retry', async () => {
+    await renderStreaks(createStreakState());
+    fireEvent.click(await screen.findByRole('button', { name: 'Add activity' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Add activity' }));
+    const before = localStorage.getItem(APP_STORAGE_KEY);
+    fireEvent.change(dialog.getByLabelText('What did you work on?'), {
+      target: { value: 'Scales' },
+    });
+    const minutes = dialog.getByLabelText('Focused minutes');
+    fireEvent.change(minutes, { target: { value: '1000000000000' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Add session' }));
+    expect(dialog.getByRole('alert').textContent).toContain('shorter duration');
+    expect(document.activeElement).toBe(minutes);
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBe(before);
+    fireEvent.change(minutes, { target: { value: '5' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Add session' }));
+    expect(await dialog.findByText('Manual session saved')).toBeTruthy();
+    const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null') as AppState;
+    expect(saved.focusSessions.filter((item) => item.activity === 'Scales')).toHaveLength(1);
+  });
+
+  it('adds missed practice to the chosen Journey and lists the manual entry once', async () => {
+    // jsdom omits the scrolling API used for keyboard navigation in the picker.
+    Element.prototype.scrollIntoView ??= vi.fn();
+    const state = createStreakState();
+    state.journeys.push({ ...state.journeys[0], id: 'writing', name: 'Write a novel' });
+    await renderStreaks(state);
+    expect(
+      (await screen.findByRole('link', { name: 'Activity' })).getAttribute('aria-current')
+    ).toBe('page');
+    fireEvent.click(screen.getByRole('button', { name: 'Add activity' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Add activity' }));
+    expect(dialog.getByRole('combobox', { name: 'Journey for activity' }).textContent).toContain(
+      'Learn guitar'
+    );
+    fireEvent.change(dialog.getByLabelText('What did you work on?'), {
+      target: { value: 'Practiced the bridge' },
+    });
+    const picker = dialog.getByRole('combobox', { name: 'Journey for activity' });
+    expect(document.activeElement).toBe(picker);
+    fireEvent.keyDown(picker, { key: 'ArrowDown' });
+    const option = await screen.findByRole('option', { name: 'Write a novel' });
+    fireEvent.keyDown(option, { key: 'Enter' });
+    await waitFor(() => expect(picker.textContent).toContain('Write a novel'));
+    expect(dialog.getByDisplayValue('Practiced the bridge')).toBeTruthy();
+    expect(dialog.queryByRole('alert')).toBeNull();
+    fireEvent.change(dialog.getByLabelText('Focused minutes'), { target: { value: '17' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Add session' }));
+    expect(await dialog.findByText('Manual session saved')).toBeTruthy();
+    expect(document.activeElement).toBe(dialog.getByRole('button', { name: 'Done' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Practiced the bridge')).toBeTruthy();
+    const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null');
+    expect(saved.focusSessions).toHaveLength(10);
+    expect(saved.focusSessions).toContainEqual(
+      expect.objectContaining({
+        source: 'manual',
+        focusedMinutes: 17,
+        journeyId: 'writing',
+      })
+    );
+  });
+
   it('keeps the hero restrained and reports exact current-month totals and date labels', async () => {
     await renderStreaks(createStreakState());
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Current streak: 9 days' })
+      await screen.findByRole('heading', { level: 2, name: 'Current streak: 9 days' })
     ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeTruthy();
     expect(screen.getByText('Current streak').classList).toContain('text-ink/60');
     expect(screen.getByText('Today is still open.')).toBeTruthy();
     expect(screen.getByText('Personal best: 9 days · 0 freezes available')).toBeTruthy();
@@ -131,7 +195,7 @@ describe('StreakScreen', () => {
     await renderStreaks(createLongStreakState(10_000));
 
     const heading = await screen.findByRole('heading', {
-      level: 1,
+      level: 2,
       name: 'Current streak: 10000 days',
     });
     expect(heading.classList).toContain('min-w-0');

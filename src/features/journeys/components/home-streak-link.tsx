@@ -35,7 +35,7 @@ export function HomeStreakLink({ streak }: { streak: StreakSummary }) {
       aria-label={`View streak calendar: ${streakLabel}. ${todayLabel}. ${freezeLabel} available.`}
       className="group -mx-2 mt-6 flex min-h-14 items-center gap-3 border-ink/15 border-t px-2 pt-5 outline-none transition-colors hover:text-pomodoro-red focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-pomodoro-red/30 text-pomodoro-red">
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-pomodoro-red/10 text-pomodoro-red">
         <Flame aria-hidden="true" className="size-5" strokeWidth={2.25} />
       </span>
 

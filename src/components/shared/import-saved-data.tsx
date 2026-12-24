@@ -83,7 +83,7 @@ export function ImportSavedData({
       if (importedState === null) {
         setFeedback({
           kind: 'error',
-          message: 'This file is not a supported 1000 Pomodoros backup. Nothing was changed.',
+          message: 'This file is not a supported Made of Minutes backup. Nothing was changed.',
         });
         return;
       }
@@ -185,8 +185,8 @@ export function ImportSavedData({
         ref={fileInputRef}
         type="file"
         accept="application/json,.json"
-        className="sr-only"
-        aria-label="Choose a 1000 Pomodoros backup file"
+        hidden
+        aria-label="Choose a Made of Minutes backup file"
         onChange={handleFileChange}
       />
 

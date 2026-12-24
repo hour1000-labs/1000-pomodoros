@@ -1,7 +1,8 @@
-import { Navigate, useBlocker, useNavigate } from '@tanstack/react-router';
+import { Link, Navigate, useBlocker, useNavigate, useRouter } from '@tanstack/react-router';
 import { Check, Clock3, Maximize2, Minimize2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { Companion } from '@/components/shared/companion';
 import { FocusLayout } from '@/components/shared/focus-layout';
 import { LoadingState } from '@/components/shared/loading-state';
 import { PomodoroBlock } from '@/components/shared/pomodoro-block';
@@ -17,6 +18,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { AppNavigation } from '@/features/journeys/components/app-navigation';
 import { useAppState } from '@/hooks/use-app-state';
 import { playFocusCompletionSound } from '@/lib/focus-sound';
 import {
@@ -27,14 +29,18 @@ import {
   getRemainingSeconds,
 } from '@/lib/focus-timer';
 import type { ActiveTimer, AppState, FocusSession, Journey, NextStep } from '@/lib/models';
+import {
+  type DurationChoice,
+  MAX_CUSTOM_MINUTES,
+  MIN_CUSTOM_MINUTES,
+  MINUTES_PER_POMODORO,
+  type RememberedDuration,
+  resolveRememberedDuration,
+} from '@/lib/remembered-duration';
 import { appRepository } from '@/lib/repository';
 import { cn } from '@/lib/utils';
 
-const MIN_CUSTOM_MINUTES = 5;
-const MAX_CUSTOM_MINUTES = 240;
-const MINUTES_PER_POMODORO = 25;
-
-type DurationChoice = '25' | '50' | 'custom';
+export { resolveRememberedDuration } from '@/lib/remembered-duration';
 
 interface FocusSearch {
   journeyId?: string;
@@ -99,39 +105,6 @@ export function getCustomDurationError(value: string) {
   }
 
   return null;
-}
-
-export interface RememberedDuration {
-  choice: DurationChoice;
-  customMinutes: string;
-}
-
-function isValidRememberedDuration(minutes: number) {
-  return (
-    Number.isInteger(minutes) && minutes >= MIN_CUSTOM_MINUTES && minutes <= MAX_CUSTOM_MINUTES
-  );
-}
-
-export function resolveRememberedDuration(state: AppState, journeyId: string): RememberedDuration {
-  const latestTimerSession = [...state.focusSessions]
-    .filter(
-      (session) =>
-        session.journeyId === journeyId &&
-        session.source === 'timer' &&
-        isValidRememberedDuration(session.plannedMinutes)
-    )
-    .sort((left, right) => right.startedAt.localeCompare(left.startedAt))[0];
-  const minutes = latestTimerSession?.plannedMinutes ?? MINUTES_PER_POMODORO;
-
-  if (minutes === 25) {
-    return { choice: '25', customMinutes: '' };
-  }
-
-  if (minutes === 50) {
-    return { choice: '50', customMinutes: '' };
-  }
-
-  return { choice: 'custom', customMinutes: String(minutes) };
 }
 
 export function createFocusSessionRecords({
@@ -202,6 +175,14 @@ function CompletionSoundToggle({
   );
 }
 
+function useTimerActionFocus() {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, []);
+  return ref;
+}
+
 function PausedSessionState({
   activeTimer,
   journey,
@@ -222,6 +203,7 @@ function PausedSessionState({
   const navigate = useNavigate({ from: '/focus/' });
   const [actionError, setActionError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('Focus session paused.');
+  const resumeRef = useTimerActionFocus();
   const actionInFlight = useRef(false);
   const canFinish = canFinishPausedFocusSession(activeTimer);
   const elapsedFraction = Math.max(
@@ -319,19 +301,20 @@ function PausedSessionState({
   }
 
   return (
-    <FocusLayout className="relative overflow-hidden py-5 sm:py-8 [@media(max-height:640px)]:py-4">
-      <BrandMark className="absolute top-3 left-4 sm:top-6 sm:left-8 [@media(max-height:640px)]:hidden" />
+    <FocusLayout className="relative flex-col py-5 sm:py-8 md:flex-row [@media(max-height:640px)]:py-4">
+      <BrandMark className="absolute top-3 left-4 hidden sm:top-6 sm:left-8 md:inline-flex [@media(max-height:640px)]:hidden" />
       <CompletionSoundToggle
         className="absolute top-3 right-3 text-ink/60 hover:text-ink sm:top-6 sm:right-6"
         soundEnabled={soundEnabled}
         onSoundEnabledChange={onSoundEnabledChange}
       />
 
+      <Companion className="w-[min(30vw,8rem)] md:w-[min(32vw,20rem)] max-md:[@media(max-height:790px)]:hidden" />
       <section
-        className="grid w-full max-w-xl justify-items-center gap-4 pt-12 text-center sm:gap-5 [@media(max-height:640px)]:gap-3 [@media(max-height:640px)]:pt-0"
-        aria-labelledby="active-session-title"
+        className="grid w-full max-w-xl justify-items-center gap-4 pt-4 text-center sm:gap-5 md:pt-12 [@media(max-height:640px)]:gap-3 [@media(max-height:640px)]:pt-0"
+        aria-label="Paused focus session"
       >
-        <div className="min-w-0 max-w-full">
+        <div className="min-w-0 max-w-full [@media(max-height:640px)]:px-12">
           <p className="mb-1 truncate font-bold text-base sm:text-lg">{journey.name}</p>
           <p className="mb-0 line-clamp-2 max-w-[min(34rem,88vw)] text-ink/60 text-sm sm:text-base">
             {nextStep?.title ?? 'Focused session'}
@@ -342,10 +325,11 @@ function PausedSessionState({
           className="grid size-[clamp(12rem,min(68vw,43dvh),22rem)] place-items-center rounded-full p-2.5 shadow-[0_0_60px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.03)]"
           style={ringStyle}
         >
-          <div className="grid size-full place-content-center rounded-full border border-ink/8 bg-paper px-3">
+          <div className="grid size-full place-content-center rounded-full border border-ink/8 bg-paper px-3 [container-type:inline-size]">
             <p className="mb-2 font-bold text-ink/60 text-xs uppercase tracking-wider">Paused</p>
             <h1
-              className="mb-2 font-extrabold text-[clamp(3.25rem,14vw,6.5rem)] text-ink tabular-nums leading-none tracking-tight"
+              className="mb-2 whitespace-nowrap font-extrabold text-[34cqw] text-ink tabular-nums leading-none tracking-tight"
+              style={activeTimer.remainingSeconds >= 6000 ? { fontSize: '28cqw' } : undefined}
               id="active-session-title"
             >
               {formatRemainingTime(activeTimer.remainingSeconds)}
@@ -354,8 +338,8 @@ function PausedSessionState({
           </div>
         </div>
 
-        <div className="grid w-full max-w-md gap-3">
-          <PrimaryButton type="button" className="w-full" onClick={resumeSession}>
+        <div className="grid w-full max-w-md gap-3 [@media(max-height:520px)]:grid-cols-2 [@media(max-height:520px)]:gap-1 [@media(max-height:520px)]:[&>button:first-child]:col-span-2">
+          <PrimaryButton type="button" className="w-full" ref={resumeRef} onClick={resumeSession}>
             <Play aria-hidden="true" />
             Resume
           </PrimaryButton>
@@ -436,6 +420,7 @@ function RunningSessionState({
   );
   const completionInFlight = useRef(false);
   const completionSoundPlayed = useRef(false);
+  const pauseRef = useTimerActionFocus();
   const pauseInFlight = useRef(false);
   const allowNavigation = useRef(false);
 
@@ -602,7 +587,7 @@ function RunningSessionState({
   };
 
   return (
-    <FocusLayout className="relative overflow-hidden py-5 sm:py-8 [@media(max-height:500px)]:py-4">
+    <FocusLayout className="relative flex-col py-5 sm:py-8 md:flex-row [@media(max-height:500px)]:py-4">
       <div className="absolute top-3 right-3 flex items-center gap-1 sm:top-6 sm:right-6">
         <CompletionSoundToggle
           className="text-ink/60 hover:text-ink"
@@ -625,11 +610,15 @@ function RunningSessionState({
         ) : null}
       </div>
 
+      <Companion
+        mood="focus"
+        className="w-[min(30vw,8rem)] md:w-[min(32vw,20rem)] max-md:[@media(max-height:790px)]:hidden"
+      />
       <section
-        className="grid w-full max-w-3xl justify-items-center gap-4 text-center sm:gap-6 [@media(max-height:500px)]:gap-3"
-        aria-labelledby="running-timer-title"
+        className="grid w-full max-w-xl justify-items-center gap-4 text-center sm:gap-6 [@media(max-height:500px)]:gap-3"
+        aria-label="Running focus session"
       >
-        <div className="min-w-0 max-w-full [@media(max-height:500px)]:max-w-md">
+        <div className="min-w-0 max-w-full [@media(max-height:500px)]:max-w-md [@media(max-height:500px)]:px-16">
           <p className="mb-1 truncate font-bold text-base sm:text-lg">{journey.name}</p>
           <p className="mb-0 line-clamp-2 max-w-[min(34rem,88vw)] text-ink/60 text-sm sm:text-base">
             {nextStep?.title ?? 'Focused session'}
@@ -640,12 +629,13 @@ function RunningSessionState({
           className="grid size-[clamp(12.5rem,min(70vw,50dvh),25rem)] place-items-center rounded-full p-2.5 shadow-[0_0_90px_rgba(193,1,52,0.08),0_12px_36px_rgba(0,0,0,0.04)] transition-shadow duration-500 dark:shadow-[0_0_120px_rgba(193,1,52,0.15),0_16px_48px_rgba(0,0,0,0.4)]"
           style={ringStyle}
         >
-          <div className="grid size-full place-content-center rounded-full border border-ink/8 bg-paper px-3 text-ink">
+          <div className="grid size-full place-content-center rounded-full border border-ink/8 bg-paper px-3 text-ink [container-type:inline-size]">
             <p className="mb-2 font-bold text-ink/60 text-xs uppercase tracking-wider">
               Time remaining
             </p>
             <h1
-              className="mb-0 font-extrabold text-[clamp(3.4rem,14vw,7.5rem)] text-ink tabular-nums leading-none tracking-tight"
+              className="mb-0 whitespace-nowrap font-extrabold text-[34cqw] text-ink tabular-nums leading-none tracking-tight"
+              style={remainingSeconds >= 6000 ? { fontSize: '28cqw' } : undefined}
               id="running-timer-title"
             >
               {formatRemainingTime(remainingSeconds)}
@@ -653,7 +643,12 @@ function RunningSessionState({
           </div>
         </div>
 
-        <PrimaryButton type="button" className="min-w-36" onClick={pauseSession}>
+        <PrimaryButton
+          type="button"
+          className="w-full max-w-md"
+          ref={pauseRef}
+          onClick={pauseSession}
+        >
           <Pause aria-hidden="true" />
           Pause
         </PrimaryButton>
@@ -727,8 +722,9 @@ export function SelectionDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="link" className="h-11 px-0 text-ink/60">
-          {label}
+        <Button type="button" variant="ghost" aria-label={label} className="h-11 px-2 text-ink/75">
+          <span className="sm:hidden">Change</span>
+          <span className="hidden sm:inline">{label}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="border border-ink/20 shadow-[0_16px_48px_rgba(25,24,22,0.16)]">
@@ -758,7 +754,7 @@ function DurationOption({
   return (
     <label
       className={cn(
-        'relative flex min-h-18 cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100 [@media(max-height:680px)]:min-h-12 [@media(max-height:680px)]:p-2.5',
+        'relative flex min-h-18 cursor-pointer flex-col justify-between rounded-[10px] border p-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100 [@media(max-height:680px)]:min-h-12 [@media(max-height:680px)]:p-2.5',
         checked
           ? 'border-ink bg-ink text-paper shadow-sm'
           : 'border-ink/12 bg-card text-ink hover:border-ink/30 hover:bg-ink/[0.02]'
@@ -773,7 +769,7 @@ function DurationOption({
         onChange={() => onChange(value)}
       />
       <span className="font-extrabold text-base tabular-nums leading-none sm:text-xl">{label}</span>
-      <span className={cn('font-medium text-xs', checked ? 'text-paper/70' : 'text-ink/55')}>
+      <span className={cn('font-medium text-xs', checked ? 'text-paper/70' : 'text-ink/65')}>
         {description}
       </span>
       {checked ? (
@@ -813,6 +809,10 @@ function ProgressPreview({
   );
 }
 
+// Keep only the unfinished setup for this router, outside saved progress and backups.
+type SetupDraft = RememberedDuration & { journeyId: string; nextStepId?: string };
+const setupDrafts = new WeakMap<ReturnType<typeof useRouter>, SetupDraft>();
+
 function TimerSetup({
   state,
   search,
@@ -825,17 +825,36 @@ function TimerSetup({
   const navigate = useNavigate({ from: '/focus/' });
   const startInFlight = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const selection = resolveFocusSelection(state, search);
-  const initialDuration: RememberedDuration = selection
-    ? resolveRememberedDuration(state, selection.journey.id)
-    : { choice: '25', customMinutes: '' };
+  const router = useRouter();
+  const draft = setupDrafts.get(router);
+  const explicitSelection = search.journeyId !== undefined || search.nextStepId !== undefined;
+  const selection = resolveFocusSelection(state, explicitSelection ? search : (draft ?? search));
+  const [initialDuration] = useState<RememberedDuration>(() => {
+    if (!selection) return { choice: '25', customMinutes: '' };
+    if (!explicitSelection && draft?.journeyId === selection.journey.id) return draft;
+    return resolveRememberedDuration(state, selection.journey.id);
+  });
   const [durationChoice, setDurationChoice] = useState<DurationChoice>(initialDuration.choice);
   const [customMinutes, setCustomMinutes] = useState(initialDuration.customMinutes);
   const [customTouched, setCustomTouched] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const selectedJourneyId = selection?.journey.id ?? null;
+  const selectedStepId = selection?.nextStep?.id;
   const previousJourneyId = useRef(selectedJourneyId);
+
+  useEffect(() => {
+    if (selectedJourneyId === null) {
+      setupDrafts.delete(router);
+      return;
+    }
+    setupDrafts.set(router, {
+      journeyId: selectedJourneyId,
+      nextStepId: selectedStepId,
+      choice: durationChoice,
+      customMinutes,
+    });
+  }, [router, selectedJourneyId, selectedStepId, durationChoice, customMinutes]);
 
   useEffect(() => {
     if (announcement) headingRef.current?.focus();
@@ -865,7 +884,8 @@ function TimerSetup({
         : null
       : Number(durationChoice);
   const visibleCustomError = durationChoice === 'custom' && customTouched ? customError : null;
-  const startLabel = selectedMinutes === null ? 'Start focus' : `Start ${selectedMinutes} minutes`;
+  const startLabel =
+    selectedMinutes === null ? 'Start focus' : `Start focus · ${selectedMinutes} minutes`;
 
   function chooseJourney(selectedJourney: Journey) {
     const selectedNextStep = getSelectableNextSteps(state, selectedJourney.id).find(
@@ -917,6 +937,7 @@ function TimerSetup({
     const result = appRepository.startFocusSession(records.session, records.activeTimer);
 
     if (result.status === 'saved' && result.state.activeTimer?.sessionId === records.session.id) {
+      setupDrafts.delete(router);
       return;
     }
 
@@ -930,187 +951,201 @@ function TimerSetup({
   }
 
   return (
-    <FocusLayout className="items-start py-5 sm:py-8 lg:items-center">
-      <div className="mx-auto w-full max-w-2xl">
-        <BrandMark className="mb-8 [@media(max-height:680px)]:mb-4" />
-        <header className="mb-6 [@media(max-height:680px)]:mb-3">
-          <h1
-            ref={headingRef}
-            tabIndex={announcement ? -1 : undefined}
-            className="mb-2 font-bold text-3xl leading-tight tracking-[-0.035em] sm:text-4xl [@media(max-height:680px)]:text-2xl"
-          >
-            Ready to focus?
-          </h1>
-          <p className="mb-0 text-ink/60 text-sm sm:text-base [@media(max-height:620px)]:hidden">
-            Your Next step is set. Choose a duration and begin.
-          </p>
-        </header>
+    <>
+      <AppNavigation />
+      <FocusLayout className="min-h-0 items-start pt-3 pb-32">
+        <div className="mx-auto w-full max-w-2xl">
+          <div className="mb-5 flex flex-col items-center justify-center sm:flex-row sm:gap-7">
+            <Companion className="w-32 sm:w-44 [@media(max-height:700px)]:hidden" />
+            <strong className="text-[clamp(3rem,12vw,5rem)] tabular-nums leading-none tracking-tighter">
+              {selectedMinutes === null
+                ? '– –:– –'
+                : `${String(selectedMinutes).padStart(2, '0')}:00`}
+            </strong>
+          </div>
+          <header className="mb-5 max-md:sr-only">
+            <h1
+              ref={headingRef}
+              tabIndex={announcement ? -1 : undefined}
+              className="mb-2 font-bold text-3xl leading-tight tracking-[-0.035em] sm:text-4xl [@media(max-height:680px)]:text-2xl"
+            >
+              {nextStep ? 'Ready to focus?' : 'What will you work on?'}
+            </h1>
+            <p className="mb-0 text-ink/60 text-sm sm:text-base [@media(max-height:620px)]:hidden">
+              {nextStep
+                ? 'Your Next step is set. Choose a duration and begin.'
+                : 'Add a Next step to this Journey before starting.'}
+            </p>
+          </header>
 
-        <form noValidate onSubmit={handleStart} className="min-w-0">
-          <div className="grid gap-3 rounded-2xl border border-ink/8 bg-card p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_6px_20px_rgba(0,0,0,0.02)]">
-            <div className="flex min-w-0 items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="mb-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
-                  Journey
-                </p>
-                <p className="mb-0 truncate font-extrabold text-base text-ink">{journey.name}</p>
-              </div>
-              <SelectionDialog
-                label="Change Journey"
-                title="Choose a Journey"
-                description="Select where this focus session should add progress."
-              >
-                {(close) =>
-                  selectableJourneys.map((candidate) => (
-                    <Button
-                      key={candidate.id}
-                      type="button"
-                      variant="outline"
-                      className="h-auto min-h-11 justify-between whitespace-normal px-3 py-2 text-left"
-                      aria-pressed={candidate.id === journey.id}
-                      onClick={() => {
-                        close();
-                        chooseJourney(candidate);
-                      }}
-                    >
-                      <span>{candidate.name}</span>
-                      {candidate.id === journey.id ? <Check aria-hidden="true" /> : null}
-                    </Button>
-                  ))
-                }
-              </SelectionDialog>
-            </div>
-
-            <div className="flex min-w-0 items-center justify-between gap-4 border-ink/8 border-t pt-3.5">
-              <div className="min-w-0">
-                <p className="mb-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
-                  Next step
-                </p>
-                <p className="mb-0 line-clamp-2 font-bold text-ink text-sm">
-                  {nextStep?.title ?? 'No current Next step'}
-                </p>
-              </div>
-              <SelectionDialog
-                label="Change Next step"
-                title="Choose a Next step"
-                description="Select an existing action for this session."
-              >
-                {(close) =>
-                  selectableNextSteps.length > 0 ? (
-                    selectableNextSteps.map((candidate) => (
+          <form noValidate onSubmit={handleStart} className="min-w-0">
+            <div className="grid gap-3 rounded-2xl border border-ink/8 bg-card p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_6px_20px_rgba(0,0,0,0.02)]">
+              <div className="flex min-w-0 items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="mb-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
+                    Journey
+                  </p>
+                  <p className="mb-0 truncate font-extrabold text-base text-ink">{journey.name}</p>
+                </div>
+                <SelectionDialog
+                  label="Change Journey"
+                  title="Choose a Journey"
+                  description="Select where this focus session should add progress."
+                >
+                  {(close) =>
+                    selectableJourneys.map((candidate) => (
                       <Button
                         key={candidate.id}
                         type="button"
                         variant="outline"
                         className="h-auto min-h-11 justify-between whitespace-normal px-3 py-2 text-left"
-                        aria-pressed={candidate.id === nextStep?.id}
+                        aria-pressed={candidate.id === journey.id}
                         onClick={() => {
                           close();
-                          chooseNextStep(candidate);
+                          chooseJourney(candidate);
                         }}
                       >
-                        <span>{candidate.title}</span>
-                        {candidate.id === nextStep?.id ? <Check aria-hidden="true" /> : null}
+                        <span>{candidate.name}</span>
+                        {candidate.id === journey.id ? <Check aria-hidden="true" /> : null}
                       </Button>
                     ))
-                  ) : (
-                    <p className="mb-0 text-ink/60 text-sm">
-                      This Journey has no available Next steps.
-                    </p>
-                  )
-                }
-              </SelectionDialog>
+                  }
+                </SelectionDialog>
+              </div>
+
+              <div className="flex min-w-0 items-center justify-between gap-4 border-ink/8 border-t pt-3.5">
+                <div className="min-w-0">
+                  <p className="mb-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
+                    Next step
+                  </p>
+                  <p className="mb-0 line-clamp-2 font-bold text-ink text-sm">
+                    {nextStep?.title ?? 'No current Next step'}
+                  </p>
+                </div>
+                {nextStep ? (
+                  <SelectionDialog
+                    label="Change Next step"
+                    title="Choose a Next step"
+                    description="Select an existing action for this session."
+                  >
+                    {(close) =>
+                      selectableNextSteps.map((candidate) => (
+                        <Button
+                          key={candidate.id}
+                          type="button"
+                          variant="outline"
+                          className="h-auto min-h-11 justify-between whitespace-normal px-3 py-2 text-left"
+                          aria-pressed={candidate.id === nextStep.id}
+                          onClick={() => {
+                            close();
+                            chooseNextStep(candidate);
+                          }}
+                        >
+                          <span>{candidate.title}</span>
+                          {candidate.id === nextStep.id ? <Check aria-hidden="true" /> : null}
+                        </Button>
+                      ))
+                    }
+                  </SelectionDialog>
+                ) : (
+                  <Button asChild variant="outline" className="shrink-0">
+                    <Link to="/journeys/$journeyId" params={{ journeyId: journey.id }}>
+                      Add a Next step
+                    </Link>
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
 
-          <fieldset className="mt-4 [@media(max-height:680px)]:mt-2">
-            <legend className="mb-2 font-bold text-sm">Duration</legend>
-            <div className="grid grid-cols-3 gap-2">
-              <DurationOption
-                value="25"
-                label="25"
-                description="minutes"
-                checked={durationChoice === '25'}
-                onChange={setDurationChoice}
-              />
-              <DurationOption
-                value="50"
-                label="50"
-                description="minutes"
-                checked={durationChoice === '50'}
-                onChange={setDurationChoice}
-              />
-              <DurationOption
-                value="custom"
-                label="Custom"
-                description="duration"
-                checked={durationChoice === 'custom'}
-                onChange={setDurationChoice}
-              />
+            <fieldset className="mt-4 [@media(max-height:680px)]:mt-2">
+              <legend className="mb-2 font-bold text-sm">Duration</legend>
+              <div className="grid grid-cols-3 gap-2">
+                <DurationOption
+                  value="25"
+                  label="25"
+                  description="minutes"
+                  checked={durationChoice === '25'}
+                  onChange={setDurationChoice}
+                />
+                <DurationOption
+                  value="50"
+                  label="50"
+                  description="minutes"
+                  checked={durationChoice === '50'}
+                  onChange={setDurationChoice}
+                />
+                <DurationOption
+                  value="custom"
+                  label="Custom"
+                  description="duration"
+                  checked={durationChoice === 'custom'}
+                  onChange={setDurationChoice}
+                />
+              </div>
+            </fieldset>
+
+            {durationChoice === 'custom' ? (
+              <div className="mt-3">
+                <label className="mb-1 block font-bold text-xs" htmlFor="custom-duration">
+                  Minutes
+                </label>
+                <Input
+                  id="custom-duration"
+                  name="customDuration"
+                  type="number"
+                  inputMode="numeric"
+                  min={MIN_CUSTOM_MINUTES}
+                  max={MAX_CUSTOM_MINUTES}
+                  step="1"
+                  value={customMinutes}
+                  aria-invalid={visibleCustomError !== null}
+                  aria-describedby={visibleCustomError ? 'custom-duration-error' : undefined}
+                  className="h-11 rounded-lg border border-ink/50"
+                  onBlur={() => setCustomTouched(true)}
+                  onChange={(event) => {
+                    setCustomMinutes(event.target.value);
+                    setSaveError(null);
+                  }}
+                />
+                {visibleCustomError ? (
+                  <p
+                    className="mt-1 mb-0 font-bold text-pomodoro-red text-xs"
+                    id="custom-duration-error"
+                    role="alert"
+                  >
+                    {visibleCustomError}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {saveError ? (
+              <p className="mt-3 mb-0 font-bold text-pomodoro-red text-sm" role="alert">
+                {saveError}
+              </p>
+            ) : null}
+
+            <PrimaryButton
+              type="submit"
+              className="mt-4 w-full [@media(max-height:680px)]:mt-2"
+              disabled={isStarting || selectedMinutes === null || nextStep === null}
+            >
+              {isStarting ? <Clock3 aria-hidden="true" /> : <Play aria-hidden="true" />}
+              {isStarting ? 'Starting session…' : startLabel}
+            </PrimaryButton>
+            <div className="mt-4 [@media(max-height:680px)]:mt-2">
+              <ProgressPreview minutes={selectedMinutes} journeyName={journey.name} />
             </div>
-          </fieldset>
 
-          {durationChoice === 'custom' ? (
-            <div className="mt-3">
-              <label className="mb-1 block font-bold text-xs" htmlFor="custom-duration">
-                Minutes
-              </label>
-              <Input
-                id="custom-duration"
-                name="customDuration"
-                type="number"
-                inputMode="numeric"
-                min={MIN_CUSTOM_MINUTES}
-                max={MAX_CUSTOM_MINUTES}
-                step="1"
-                value={customMinutes}
-                aria-invalid={visibleCustomError !== null}
-                aria-describedby={visibleCustomError ? 'custom-duration-error' : undefined}
-                className="h-11 rounded-lg border border-ink/50"
-                onBlur={() => setCustomTouched(true)}
-                onChange={(event) => {
-                  setCustomMinutes(event.target.value);
-                  setSaveError(null);
-                }}
-              />
-              {visibleCustomError ? (
-                <p
-                  className="mt-1 mb-0 font-bold text-pomodoro-red text-xs"
-                  id="custom-duration-error"
-                  role="alert"
-                >
-                  {visibleCustomError}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="mt-4 [@media(max-height:680px)]:mt-2">
-            <ProgressPreview minutes={selectedMinutes} journeyName={journey.name} />
-          </div>
-
-          {saveError ? (
-            <p className="mt-3 mb-0 font-bold text-pomodoro-red text-sm" role="alert">
-              {saveError}
-            </p>
-          ) : null}
-
-          <PrimaryButton
-            type="submit"
-            className="mt-4 w-full [@media(max-height:680px)]:mt-2"
-            disabled={isStarting || selectedMinutes === null || nextStep === null}
-          >
-            {isStarting ? <Clock3 aria-hidden="true" /> : <Play aria-hidden="true" />}
-            {isStarting ? 'Starting session…' : startLabel}
-          </PrimaryButton>
-          {announcement ? (
-            <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-              {announcement}
-            </p>
-          ) : null}
-        </form>
-      </div>
-    </FocusLayout>
+            {announcement ? (
+              <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {announcement}
+              </p>
+            ) : null}
+          </form>
+        </div>
+      </FocusLayout>
+    </>
   );
 }
 

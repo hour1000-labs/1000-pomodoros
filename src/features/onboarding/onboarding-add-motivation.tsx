@@ -63,10 +63,10 @@ function MotivationForm({ draft }: { draft: OnboardingDraft }) {
     <OnboardingLayout>
       <div className="mx-auto w-full max-w-[42rem]">
         <section className="w-full min-w-0">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3">
             <p className="mb-0 shrink-0 font-bold text-ink/60 text-sm">2 of 4</p>
-            <span className="h-px w-24 bg-ink/20" aria-hidden="true">
-              <span className="block h-px w-1/2 bg-pomodoro-red" />
+            <span className="h-1 w-24 overflow-hidden rounded-sm bg-ink/20" aria-hidden="true">
+              <span className="block h-full w-1/2 bg-pomodoro-red" />
             </span>
           </div>
 
@@ -95,7 +95,7 @@ function MotivationForm({ draft }: { draft: OnboardingDraft }) {
               maxLength={REASON_MAX_LENGTH}
               autoComplete="off"
               aria-describedby={showCharacterCount ? 'journey-reason-count' : undefined}
-              className="h-32 min-h-0 w-full min-w-0 max-w-full resize-none rounded-xl border-ink/25 bg-card px-4 py-3 text-base leading-relaxed shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:h-36 sm:text-lg"
+              className="h-32 min-h-0 w-full min-w-0 max-w-full resize-none rounded-[10px] border-ink/25 bg-card px-4 py-3 text-base leading-relaxed shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:h-36 sm:text-lg"
               onChange={(event) => {
                 setReason(event.target.value);
                 setSaveError(null);

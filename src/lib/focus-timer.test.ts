@@ -37,7 +37,7 @@ const activeTimer: ActiveTimer = {
 describe('focus timer calculations', () => {
   it('formats the countdown consistently for the timer and browser tab', () => {
     expect(formatRemainingTime(1_505)).toBe('25:05');
-    expect(formatFocusDocumentTitle(1_505)).toBe('25:05 — 1000 Pomodoros');
+    expect(formatFocusDocumentTitle(1_505)).toBe('25:05 — Made of Minutes');
     expect(formatRemainingTime(-1)).toBe('00:00');
   });
 

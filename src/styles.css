@@ -2,13 +2,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant header-nav {
+  @media (width >= 64rem), (width >= 40rem) and (height <= 34rem) {
+    @slot;
+  }
+}
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --ink: #121110;
-  --paper: #fdfcfb;
+  --ink: #18181b;
+  --paper: #f5f5f7;
   --card-paper: #ffffff;
-  --pomodoro-red: #c10134;
+  --pomodoro-red: #cf3032;
+  --active-destination: #bd272b;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -16,40 +22,45 @@
   --card-foreground: var(--ink);
   --popover: var(--card-paper);
   --popover-foreground: var(--ink);
-  --primary: var(--pomodoro-red);
-  --primary-foreground: #ffffff;
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
   --secondary: var(--paper);
   --secondary-foreground: var(--ink);
   --muted: color-mix(in srgb, var(--ink) 4%, var(--paper));
-  --muted-foreground: color-mix(in srgb, var(--ink) 58%, var(--paper));
+  --muted-foreground: color-mix(in srgb, var(--ink) 65%, var(--paper));
   --accent: color-mix(in srgb, var(--ink) 5%, var(--paper));
   --accent-foreground: var(--ink);
   --destructive: var(--pomodoro-red);
   --border: color-mix(in srgb, var(--ink) 9%, var(--paper));
   --input: color-mix(in srgb, var(--ink) 40%, var(--paper));
   --ring: var(--ink);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #0a0908;
-  --foreground: #fdfcfb;
-  --card: #141312;
-  --card-foreground: #fdfcfb;
-  --popover: #1b1a19;
-  --popover-foreground: #fdfcfb;
-  --primary: var(--pomodoro-red);
-  --primary-foreground: #ffffff;
-  --secondary: #141312;
-  --secondary-foreground: #fdfcfb;
-  --muted: rgba(253, 252, 251, 0.05);
-  --muted-foreground: rgba(253, 252, 251, 0.6);
-  --accent: rgba(253, 252, 251, 0.08);
-  --accent-foreground: var(--paper);
+  --ink: #fafafa;
+  --paper: #101012;
+  --card-paper: #222226;
+  --pomodoro-red: #ff6665;
+  --active-destination: var(--pomodoro-red);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--card-paper);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--card);
+  --secondary-foreground: var(--ink);
+  --muted: #303035;
+  --muted-foreground: #b3b3bf;
+  --accent: #36363b;
+  --accent-foreground: var(--ink);
   --destructive: var(--pomodoro-red);
-  --border: rgba(253, 252, 251, 0.08);
-  --input: rgba(253, 252, 251, 0.25);
-  --ring: var(--paper);
+  --input: #777780;
+  --border: #37373d;
+  --ring: var(--ink);
 }
 
 @theme inline {
@@ -109,6 +120,13 @@
     color-scheme: light;
     background: var(--background);
     text-size-adjust: 100%;
+  }
+
+  @media (width < 40rem), (width < 64rem) and (height > 34rem) {
+    html {
+      --dock-height: 5rem;
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
   }
 
   html.dark {
@@ -202,4 +220,79 @@
     /* biome-ignore lint/complexity/noImportantStyles: Reduced-motion overrides must win the cascade. */
     transition-duration: 0.01ms !important;
   }
+}
+
+@keyframes listen {
+  50% {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+}
+@keyframes celebrate {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04) translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .companion-focus {
+    animation: listen 2.6s ease-in-out infinite;
+  }
+  html:not(.reduce-motion) .companion-reward {
+    animation: celebrate 0.48s ease-out;
+  }
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: The explicit motion preference overrides component utilities. */
+  animation: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The explicit motion preference overrides component utilities. */
+  transition: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The explicit motion preference overrides component utilities. */
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .practice-replay [data-state="complete"] {
+    animation: ink-stamp 0.25s ease-out calc(var(--pomodoro-index) * 35ms) backwards;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+  [data-slot="card"] {
+    border-radius: 1.5rem;
+  }
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion)
+    :is(
+      .month-grid,
+      [data-slot="dialog-content"] [role="status"],
+      [role="dialog"]:not([data-slot]),
+      main > section:first-child
+    ) {
+    animation: settle-in 180ms ease-out;
+  }
+  html:not(.reduce-motion) nav a[aria-current="page"] svg {
+    animation: celebrate 250ms ease-out;
+  }
+  html:not(.reduce-motion) :is([data-slot="select-item"], [data-slot="dropdown-menu-item"]):active {
+    transform: scale(0.98);
+  }
+  html:not(.reduce-motion) [data-slot="button"]:active {
+    translate: 0 1px;
+  }
+}
+html.reduce-motion :is(button, a, [role="button"], label):active {
+  scale: 1;
 }

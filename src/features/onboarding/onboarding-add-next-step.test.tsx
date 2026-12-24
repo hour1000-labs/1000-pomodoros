@@ -92,7 +92,7 @@ describe('OnboardingAddNextStep', () => {
     expect((input as HTMLInputElement).value).toBe(sampleNextStep);
     expect((input as HTMLInputElement).placeholder).toBe('Draft the landing page hero');
     expect((input as HTMLInputElement).maxLength).toBe(120);
-    expect(screen.getByRole('button', { name: 'Start my first focus' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create Journey' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
     expect(screen.queryByText(/priority|due date|category|schedule/i)).toBeNull();
   });
@@ -151,10 +151,10 @@ describe('OnboardingAddNextStep', () => {
     const input = await screen.findByRole('textbox', { name: 'Next step' });
 
     fireEvent.change(input, { target: { value: '  Practice the intro slowly  ' } });
-    const submit = screen.getByRole('button', { name: 'Start my first focus' });
+    const submit = screen.getByRole('button', { name: 'Create Journey' });
     fireEvent.click(submit);
     fireEvent.click(submit);
-    expect(screen.getByRole('button', { name: /Starting focus/i }).hasAttribute('disabled')).toBe(
+    expect(screen.getByRole('button', { name: /Creating Journey/i }).hasAttribute('disabled')).toBe(
       true
     );
 
@@ -205,7 +205,7 @@ describe('OnboardingAddNextStep', () => {
     const existingMilestoneIds = state.milestones.map(({ id }) => id);
     const router = await renderNextStep(state);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start my first focus' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create Journey' }));
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/focus');
@@ -243,7 +243,7 @@ describe('OnboardingAddNextStep', () => {
     });
     const router = await renderNextStep(createJourneyFreeState(baseDraft));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start my first focus' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create Journey' }));
 
     expect(
       await screen.findByText(
@@ -252,9 +252,9 @@ describe('OnboardingAddNextStep', () => {
     ).toBeTruthy();
     expect(router.state.location.pathname).toBe('/onboarding/next-step');
     expect(readSavedState().onboardingDraft).toEqual(baseDraft);
-    expect(
-      screen.getByRole('button', { name: 'Start my first focus' }).hasAttribute('disabled')
-    ).toBe(false);
+    expect(screen.getByRole('button', { name: 'Create Journey' }).hasAttribute('disabled')).toBe(
+      false
+    );
   });
 });
 

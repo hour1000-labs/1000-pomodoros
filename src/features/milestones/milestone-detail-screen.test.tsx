@@ -41,7 +41,7 @@ async function renderMilestone(state: AppState, milestoneId = LEARN_GUITAR_25_HO
 
 describe('MilestoneDetailScreen', () => {
   it('restores the default browser title when arriving from a focus countdown', async () => {
-    document.title = '00:33 — 1000 Pomodoros';
+    document.title = '00:33 — Made of Minutes';
 
     await renderMilestone(createMilestoneReachedAppState());
 

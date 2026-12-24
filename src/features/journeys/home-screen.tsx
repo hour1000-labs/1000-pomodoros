@@ -1,11 +1,11 @@
 import { Link, Navigate } from '@tanstack/react-router';
-
 import { EmptyState } from '@/components/shared/empty-state';
 import { PrimaryButton } from '@/components/shared/primary-button';
 import { Button } from '@/components/ui/button';
 import { useCurrentLocalDate } from '@/hooks/use-current-local-date';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import type { AppState } from '@/lib/models';
+import { durationLabel } from '@/lib/remembered-duration';
 
 import { ApplicationLayout } from './components/application-layout';
 import { ApplicationStateBoundary } from './components/application-state-boundary';
@@ -99,6 +99,9 @@ function HomeContent({ now, state }: { now: Date; state: AppState }) {
     <ApplicationLayout>
       <section aria-labelledby="home-continue-heading">
         <ContinueCard
+          duration={durationLabel(state, continueJourney.journey.id)}
+          progress={continueJourney.progress}
+          checkpoint={continueJourney.currentMilestone?.targetFocusedMinutes}
           hasCompletedActivity={home.hasCompletedActivity}
           journeyId={continueJourney.journey.id}
           journeyName={continueJourney.journey.name}
@@ -125,10 +128,12 @@ function HomeContent({ now, state }: { now: Date; state: AppState }) {
         <div className="grid gap-7 lg:grid-cols-2">
           {home.activeJourneys.map((summary) => (
             <JourneyCard
+              duration={durationLabel(state, summary.journey.id)}
               key={summary.journey.id}
               journeyId={summary.journey.id}
               name={summary.journey.name}
               focusedTime={formatFocusedDuration(summary.progress.focusedMinutes)}
+              goal={formatFocusedDuration(summary.progress.targetMinutes)}
               milestoneLabel={`Next checkpoint: ${
                 summary.currentMilestone?.name ?? 'Journey target'
               }`}

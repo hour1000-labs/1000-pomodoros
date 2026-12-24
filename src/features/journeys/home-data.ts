@@ -127,9 +127,10 @@ function compareRecentSessions(left: FocusSession, right: FocusSession) {
   );
 }
 
-function deriveRecentSessions(
+export function deriveRecentSessions(
   state: AppState,
-  countableSessions: readonly FocusSession[]
+  countableSessions: readonly FocusSession[],
+  limit = HOME_RECENT_SESSION_LIMIT
 ): HomeRecentSession[] {
   const journeysById = new Map(state.journeys.map((journey) => [journey.id, journey]));
   const nextStepsById = new Map(state.nextSteps.map((nextStep) => [nextStep.id, nextStep]));
@@ -137,7 +138,7 @@ function deriveRecentSessions(
   return countableSessions
     .filter((session) => getTimestamp(getRecentSessionDate(session)) !== null)
     .sort(compareRecentSessions)
-    .slice(0, HOME_RECENT_SESSION_LIMIT)
+    .slice(0, limit)
     .map((session) => {
       const nextStep =
         session.nextStepId === null ? null : (nextStepsById.get(session.nextStepId) ?? null);

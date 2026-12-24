@@ -1,8 +1,14 @@
 import { type FormEvent, useRef, useState } from 'react';
-
 import { PrimaryButton } from '@/components/shared/primary-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import { getJourneyMilestoneLadder } from '@/lib/milestone-ladder';
 import { FOCUS_SESSION_ACTIVITY_MAX_LENGTH, type FocusSession, type Milestone } from '@/lib/models';
@@ -12,7 +18,7 @@ import { deriveStreakSessionImpact, type StreakSessionImpact } from '@/lib/strea
 import {
   createManualFocusSession,
   getDateInputValue,
-  getManualSessionFormError,
+  getManualSessionIssue,
   type ManualSessionFormValues,
 } from '../manual-session';
 
@@ -166,22 +172,33 @@ function formatManualStreakImpact(impact: StreakSessionImpact) {
 
 export function JourneyDetailBlockDialog({
   journeyId,
+  activityJourney,
+  activityChoices,
   blockIndex,
   contributions,
   readOnly = false,
   onOpenChange,
 }: {
   journeyId: string;
+  activityJourney?: string;
+  activityChoices?: {
+    journeys: readonly { id: string; name: string }[];
+    select: (id: string) => void;
+  };
   blockIndex: number | null;
   contributions: readonly JourneyBlockContributionView[];
   readOnly?: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const blockNumber = blockIndex === null ? null : blockIndex + 1;
+  const journeyRef = useRef<HTMLButtonElement>(null);
+  const savedActionRef = useRef<HTMLButtonElement>(null);
   const manualInputRef = useRef<HTMLInputElement>(null);
-  const [manualEntryOpen, setManualEntryOpen] = useState(false);
+  const [manualEntryOpen, setManualEntryOpen] = useState(Boolean(activityJourney));
   const [manualValues, setManualValues] = useState(() => getInitialManualValues());
-  const [manualTouched, setManualTouched] = useState(false);
+  const [manualTouched, setManualTouched] = useState<keyof ManualSessionFormValues | 'all' | null>(
+    null
+  );
   const [manualSaveError, setManualSaveError] = useState<string | null>(null);
   const [savedManualSession, setSavedManualSession] = useState<{
     session: FocusSession;
@@ -189,12 +206,22 @@ export function JourneyDetailBlockDialog({
     streakImpact: StreakSessionImpact;
     crossedMilestones: Milestone[];
   } | null>(null);
-  const manualFormError = getManualSessionFormError(manualValues);
+  const issue = getManualSessionIssue(manualValues);
+  const visibleIssue = manualTouched === 'all' || manualTouched === issue?.field ? issue : null;
+  function validationProps(field: keyof ManualSessionFormValues) {
+    const invalid = visibleIssue?.field === field;
+    return {
+      name: field,
+      onBlur: () => setManualTouched(field),
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': invalid ? 'manual-error' : undefined,
+    };
+  }
 
   function resetManualEntry() {
     setManualEntryOpen(false);
     setManualValues(getInitialManualValues());
-    setManualTouched(false);
+    setManualTouched(null);
     setManualSaveError(null);
   }
 
@@ -210,7 +237,7 @@ export function JourneyDetailBlockDialog({
   function openManualEntry() {
     setSavedManualSession(null);
     setManualValues(getInitialManualValues());
-    setManualTouched(false);
+    setManualTouched(null);
     setManualSaveError(null);
     setManualEntryOpen(true);
   }
@@ -222,10 +249,14 @@ export function JourneyDetailBlockDialog({
 
   function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setManualTouched(true);
+    setManualTouched('all');
     setManualSaveError(null);
 
-    if (manualFormError !== null) return;
+    if (issue) {
+      const invalid = event.currentTarget.elements.namedItem(issue.field);
+      if (invalid instanceof HTMLInputElement) invalid.focus();
+      return;
+    }
 
     const focusedMinutes = Number(manualValues.focusedMinutes);
 
@@ -253,7 +284,7 @@ export function JourneyDetailBlockDialog({
     }
 
     setManualEntryOpen(false);
-    setManualTouched(false);
+    setManualTouched(null);
     const beforeSessions =
       beforeSave.status === 'ready'
         ? beforeSave.state.focusSessions
@@ -288,13 +319,21 @@ export function JourneyDetailBlockDialog({
 
   return (
     <JourneyDetailDialog
-      open={blockIndex !== null}
+      open={Boolean(activityJourney) || blockIndex !== null}
       onOpenChange={changeDialogOpen}
       dialogId="journey-block-detail-dialog"
       titleId="journey-block-detail-title"
       descriptionId="journey-block-detail-description"
       className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
-      initialFocusRef={manualEntryOpen ? manualInputRef : undefined}
+      initialFocusRef={
+        manualEntryOpen
+          ? activityChoices
+            ? journeyRef
+            : manualInputRef
+          : savedManualSession
+            ? savedActionRef
+            : undefined
+      }
       getReturnFocus={() =>
         blockIndex === null
           ? null
@@ -303,14 +342,15 @@ export function JourneyDetailBlockDialog({
     >
       <div className="flex flex-col gap-2">
         <h2 id="journey-block-detail-title" className="mb-0 pr-10 font-bold text-2xl">
-          Pomodoro {blockNumber ?? ''}
+          {activityJourney ? 'Add activity' : `Pomodoro ${blockNumber}`}
         </h2>
         <p id="journey-block-detail-description" className="mb-0 text-muted-foreground text-sm">
-          {contributions.length === 0
-            ? 'No Focus session has added time to this Pomodoro yet.'
-            : contributions.length === 1
-              ? 'One Focus session added time to this Pomodoro.'
-              : `${contributions.length} Focus sessions added time to this Pomodoro.`}
+          {(activityChoices && manualEntryOpen ? 'Record a missed session.' : activityJourney) ??
+            (contributions.length === 0
+              ? 'No Focus session has added time to this Pomodoro yet.'
+              : contributions.length === 1
+                ? 'One Focus session added time to this Pomodoro.'
+                : `${contributions.length} Focus sessions added time to this Pomodoro.`)}
         </p>
       </div>
 
@@ -354,12 +394,44 @@ export function JourneyDetailBlockDialog({
         <div className="border-ink/15 border-t pt-4">
           {manualEntryOpen ? (
             <form noValidate onSubmit={handleManualSubmit}>
-              <div className="mb-4 flex flex-col gap-2">
-                <h3 className="mb-0 font-bold text-lg">Record a missed session</h3>
-                <p className="mb-0 text-ink/60 text-sm">
-                  Forgot to start a session? Add the focused work you completed.
-                </p>
-              </div>
+              {activityChoices ? (
+                <div className="mb-4 grid gap-2">
+                  <label className="font-bold text-sm" htmlFor="activity-journey">
+                    Journey
+                  </label>
+                  <Select value={journeyId} onValueChange={activityChoices.select}>
+                    <SelectTrigger
+                      ref={journeyRef}
+                      id="activity-journey"
+                      aria-label="Journey for activity"
+                      className="text-left [&>span]:min-w-0 [&>span]:truncate"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent
+                      position="popper"
+                      align="start"
+                      collisionPadding={16}
+                      className="w-[var(--radix-select-trigger-width)]"
+                    >
+                      <div className="p-1.5">
+                        {activityChoices.journeys.map((choice) => (
+                          <SelectItem key={choice.id} value={choice.id}>
+                            {choice.name}
+                          </SelectItem>
+                        ))}
+                      </div>
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div className="mb-4 flex flex-col gap-2">
+                  <h3 className="mb-0 font-bold text-lg">Record a missed session</h3>
+                  <p className="mb-0 text-ink/60 text-sm">
+                    Forgot to start a session? Add the focused work you completed.
+                  </p>
+                </div>
+              )}
 
               <div className="grid gap-4">
                 <div>
@@ -374,11 +446,10 @@ export function JourneyDetailBlockDialog({
                     type="date"
                     value={manualValues.completedDate}
                     max={getDateInputValue()}
-                    aria-invalid={(manualTouched && manualFormError !== null) || undefined}
+                    {...validationProps('completedDate')}
                     onChange={(event) =>
                       handleManualValueChange({ completedDate: event.target.value })
                     }
-                    onBlur={() => setManualTouched(true)}
                   />
                 </div>
 
@@ -397,9 +468,8 @@ export function JourneyDetailBlockDialog({
                     autoComplete="off"
                     placeholder="e.g. Practiced chord changes"
                     value={manualValues.activity}
-                    aria-invalid={(manualTouched && manualFormError !== null) || undefined}
+                    {...validationProps('activity')}
                     onChange={(event) => handleManualValueChange({ activity: event.target.value })}
-                    onBlur={() => setManualTouched(true)}
                   />
                 </div>
 
@@ -417,20 +487,20 @@ export function JourneyDetailBlockDialog({
                     step="any"
                     inputMode="decimal"
                     value={manualValues.focusedMinutes}
-                    aria-invalid={(manualTouched && manualFormError !== null) || undefined}
+                    {...validationProps('focusedMinutes')}
                     onChange={(event) =>
                       handleManualValueChange({ focusedMinutes: event.target.value })
                     }
-                    onBlur={() => setManualTouched(true)}
                   />
                 </div>
               </div>
 
               <p
                 className="mt-3 mb-0 min-h-5 text-pomodoro-red text-sm"
-                role={manualTouched && manualFormError !== null ? 'alert' : undefined}
+                id="manual-error"
+                role={visibleIssue ? 'alert' : undefined}
               >
-                {manualTouched ? manualFormError : null}
+                {visibleIssue?.message}
               </p>
               {manualSaveError ? (
                 <p className="mt-3 mb-0 font-bold text-pomodoro-red text-sm" role="alert">
@@ -438,7 +508,11 @@ export function JourneyDetailBlockDialog({
                 </p>
               ) : null}
               <div className="-mx-4 mt-5 -mb-4 flex flex-col-reverse gap-2 border-ink/15 border-t p-4 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" onClick={resetManualEntry}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={activityJourney ? () => changeDialogOpen(false) : resetManualEntry}
+                >
                   Cancel
                 </Button>
                 <PrimaryButton type="submit">Add session</PrimaryButton>
@@ -447,11 +521,12 @@ export function JourneyDetailBlockDialog({
           ) : (
             <Button
               type="button"
+              ref={savedActionRef}
               variant="link"
               className="h-auto w-full justify-start whitespace-normal p-0 text-left"
-              onClick={openManualEntry}
+              onClick={activityJourney ? () => changeDialogOpen(false) : openManualEntry}
             >
-              Forgot to start a session?
+              {activityJourney ? 'Done' : 'Forgot to start a session?'}
             </Button>
           )}
         </div>

@@ -28,7 +28,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'data-open:fade-in-0 data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-ink/20 duration-100 data-closed:animate-out data-open:animate-in',
+        'data-open:fade-in-0 data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/30 backdrop-blur-xs duration-150 data-closed:animate-out data-open:animate-in dark:bg-black/60',
         className
       )}
       {...props}
@@ -50,7 +50,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-lg border bg-popover p-5 text-popover-foreground text-sm shadow-[0_16px_48px_rgba(25,24,22,0.16)] outline-none duration-100 data-closed:animate-out data-open:animate-in sm:max-w-sm sm:p-6',
+          'data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-[18px] border bg-popover p-5 text-popover-foreground text-sm shadow-[0_16px_48px_rgba(25,24,22,0.16)] outline-none duration-150 data-closed:animate-out data-open:animate-in sm:max-w-sm sm:p-6',
           className
         )}
         {...props}
@@ -110,7 +110,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('font-bold text-lg leading-tight', className)}
+      className={cn('font-bold text-xl leading-tight', className)}
       {...props}
     />
   );

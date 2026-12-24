@@ -30,6 +30,87 @@ async function renderSettings(state = createSeedAppState()) {
 }
 
 describe('SettingsScreen', () => {
+  it('edits a Journey in Settings and returns focus without changing its history', async () => {
+    const state = createSeedAppState();
+    await renderSettings(state);
+    const edit = await screen.findByRole('button', { name: 'Edit Learn guitar' });
+    // Pointer activation in WebKit does not move focus onto the button.
+    fireEvent.click(edit);
+    const dialog = () => within(screen.getByRole('dialog', { name: 'Edit Journey' }));
+    fireEvent.change(dialog().getByLabelText('Journey name'), { target: { value: 'Scratch' } });
+    fireEvent.click(dialog().getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(edit);
+    fireEvent.click(edit);
+    expect(dialog().getByLabelText('Journey name')).toHaveProperty('value', 'Learn guitar');
+    fireEvent.change(dialog().getByLabelText('Journey name'), {
+      target: { value: 'Acoustic guitar' },
+    });
+    fireEvent.click(dialog().getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('button', { name: 'Edit Acoustic guitar' })).toBe(edit);
+    expect(JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null').focusSessions).toEqual(
+      state.focusSessions
+    );
+  });
+
+  it('keeps appearance and motion independent of progress and lets users update a weekly goal', async () => {
+    const state = createSeedAppState();
+    await renderSettings(state);
+    const motion = await screen.findByRole('switch', { name: 'Reduce motion' });
+    fireEvent.click(motion);
+    expect(motion.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.classList.contains('reduce-motion')).toBe(true);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use dark mode' })[0]);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null').focusSessions).toEqual(
+      state.focusSessions
+    );
+    fireEvent.change(screen.getByLabelText('Weekly goal in Pomodoros'), {
+      target: { value: '14' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save goal' }));
+    expect(await screen.findByText('Weekly goal saved.')).toBeTruthy();
+    expect(
+      JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null').weeklyGoal.targetPomodoros
+    ).toBe(14);
+    fireEvent.click(motion);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use light mode' })[0]);
+  });
+
+  it('preserves saved progress and lets users retry when a weekly goal write fails', async () => {
+    const state = createSeedAppState();
+    await renderSettings(state);
+    const goal = await screen.findByLabelText('Weekly goal in Pomodoros');
+    const before = localStorage.getItem(APP_STORAGE_KEY);
+    vi.spyOn(appRepository, 'setWeeklyGoal').mockReturnValueOnce({
+      status: 'error',
+      state: null,
+      error: new RepositoryError('storage-write-failed', 'Simulated write failure'),
+    });
+    fireEvent.change(goal, { target: { value: '18' } });
+    const save = screen.getByRole('button', { name: 'Save goal' });
+    fireEvent.click(save);
+    expect(await screen.findByText('Could not save your weekly goal. Try again.')).toBeTruthy();
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBe(before);
+    expect(goal).toHaveProperty('value', '18');
+    fireEvent.click(save);
+    expect(await screen.findByText('Weekly goal saved.')).toBeTruthy();
+    const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null');
+    expect(saved.weeklyGoal).toEqual({ ...state.weeklyGoal, targetPomodoros: 18 });
+    expect(saved.focusSessions).toEqual(state.focusSessions);
+  });
+  it('keeps deletion disabled for a padded Journey name and cancels without changing data', async () => {
+    await renderSettings();
+    const before = localStorage.getItem(APP_STORAGE_KEY);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Learn guitar' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Delete “Learn guitar”?' }));
+    fireEvent.change(dialog.getByRole('textbox'), { target: { value: ' Learn guitar ' } });
+    const disabled = dialog.getByRole<HTMLButtonElement>('button', {
+      name: 'Delete Journey',
+    }).disabled;
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBe(before);
+    expect(disabled).toBe(true);
+  });
   it('provides accessible navigation and a summary of saved data', async () => {
     await renderSettings();
 
@@ -102,7 +183,7 @@ describe('SettingsScreen', () => {
   it('reports invalid files and preserves the existing saved data', async () => {
     const state = createSeedAppState();
     await renderSettings(state);
-    const input = screen.getByLabelText('Choose a 1000 Pomodoros backup file');
+    const input = screen.getByLabelText('Choose a Made of Minutes backup file');
     const invalidFile = new File(['{"not":"a backup"}'], 'not-a-backup.json', {
       type: 'application/json',
     });
@@ -110,7 +191,7 @@ describe('SettingsScreen', () => {
     fireEvent.change(input, { target: { files: [invalidFile] } });
 
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'This file is not a supported 1000 Pomodoros backup.'
+      'This file is not a supported Made of Minutes backup.'
     );
     expect(window.localStorage.getItem(APP_STORAGE_KEY)).toBe(JSON.stringify(state));
   });
@@ -123,7 +204,7 @@ describe('SettingsScreen', () => {
     importedState.lastActiveJourneyId = importedJourney.id;
 
     await renderSettings();
-    const input = screen.getByLabelText('Choose a 1000 Pomodoros backup file');
+    const input = screen.getByLabelText('Choose a Made of Minutes backup file');
     const backupFile = new File(
       [JSON.stringify(createAppExport(importedState))],
       'progress-backup.json',

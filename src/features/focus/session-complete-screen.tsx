@@ -1,8 +1,8 @@
 import { Link, Navigate } from '@tanstack/react-router';
 import { ArrowRight, ChevronDown, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-
 import { BrandMark } from '@/components/shared/brand-mark';
+import { Companion } from '@/components/shared/companion';
 import { FocusLayout } from '@/components/shared/focus-layout';
 import { LoadingState } from '@/components/shared/loading-state';
 import { MilestoneProgress } from '@/components/shared/milestone-progress';
@@ -279,8 +279,9 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
 
         <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(22rem,1.2fr)] lg:items-start lg:gap-12">
           <section className="min-w-0" aria-labelledby="session-complete-title">
+            <Companion mood="cheers" className="mx-auto mb-3 w-36 sm:w-48" />
             <h1
-              className="mb-4 max-w-[11ch] font-bold text-[clamp(2.75rem,12vw,5rem)] leading-none tracking-[-0.055em] [overflow-wrap:normal]"
+              className="mb-4 text-balance font-extrabold text-[clamp(2.5rem,12vw,4rem)] leading-[1.04] tracking-[-0.045em] lg:text-[clamp(2.5rem,4.5vw,4rem)]"
               id="session-complete-title"
             >
               {completedFirstPomodoro
@@ -439,6 +440,7 @@ function CompletionExperience({ context }: { context: SessionCompletionContext }
             </p>
 
             <PomodoroGrid
+              summarize
               focusedMinutes={context.focusedMinutes}
               totalPomodoros={context.gridTotalPomodoros}
               startIndex={context.gridStartIndex}

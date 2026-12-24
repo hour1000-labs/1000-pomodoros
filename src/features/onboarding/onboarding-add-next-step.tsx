@@ -141,9 +141,12 @@ function NextStepForm({
     <OnboardingLayout>
       <div className="mx-auto w-full max-w-[42rem]">
         <section className="w-full min-w-0">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3">
             <p className="mb-0 shrink-0 font-bold text-ink/60 text-sm">4 of 4</p>
-            <span className="h-px w-24 bg-pomodoro-red" aria-hidden="true" />
+            <span
+              className="h-1 w-24 overflow-hidden rounded-sm bg-pomodoro-red"
+              aria-hidden="true"
+            />
           </div>
 
           <p className="mb-3 min-w-0 font-bold text-ink/60 text-sm [overflow-wrap:anywhere]">
@@ -171,7 +174,7 @@ function NextStepForm({
                   : 'first-next-step-helper'
               }
               aria-invalid={showNextStepError}
-              className="h-14 w-full min-w-0 rounded-xl border-ink/25 bg-card px-4 font-bold text-lg shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:text-xl"
+              className="h-14 w-full min-w-0 rounded-[10px] border-ink/25 bg-card px-4 font-bold text-lg shadow-xs focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink sm:text-xl"
               onBlur={() => setHasBlurred(true)}
               onChange={(event) => {
                 setNextStepTitle(event.target.value);
@@ -199,27 +202,26 @@ function NextStepForm({
               </p>
             ) : null}
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <Button
+                type="button"
+                variant="link"
+                className="px-0 text-ink"
+                disabled={pendingAction !== null}
+                onClick={() => void saveDraftAndGoBack()}
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                {pendingAction === 'back' ? 'Saving…' : 'Back'}
+              </Button>
               <PrimaryButton
                 type="submit"
                 className="w-full sm:w-auto sm:min-w-48"
                 disabled={pendingAction !== null}
               >
-                {pendingAction === 'submit' ? 'Starting focus…' : 'Start my first focus'}
+                {pendingAction === 'submit' ? 'Creating Journey…' : 'Create Journey'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>
             </div>
-
-            <Button
-              type="button"
-              variant="link"
-              className="mt-3 px-0 text-ink sm:mt-5"
-              disabled={pendingAction !== null}
-              onClick={() => void saveDraftAndGoBack()}
-            >
-              <ArrowLeft aria-hidden="true" className="size-4" />
-              {pendingAction === 'back' ? 'Saving…' : 'Back'}
-            </Button>
           </form>
         </section>
       </div>

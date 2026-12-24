@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as focusSound from '@/lib/focus-sound';
 import { DEFAULT_DOCUMENT_TITLE } from '@/lib/focus-timer';
@@ -26,7 +26,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   cleanup();
   window.localStorage.clear();
-  document.title = '1000 Pomodoros';
+  document.title = 'Made of Minutes';
   Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false });
   Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   Object.defineProperty(Element.prototype, 'requestFullscreen', {
@@ -250,7 +250,87 @@ describe('Timer Setup', () => {
     });
   });
 
-  it('renders the distraction-free ready state with the latest Journey and 25 minutes selected', async () => {
+  it('restores pending choices after dock navigation and starts the selected session only on request', async () => {
+    const state = createSeedAppState();
+    const second = createSecondJourney();
+    state.journeys.push(second.journey);
+    state.nextSteps.push(second.currentNextStep, second.upcomingNextStep);
+    await renderFocus(
+      state,
+      `/focus?journeyId=${second.journey.id}&nextStepId=${second.upcomingNextStep.id}`
+    );
+    await screen.findByText(second.upcomingNextStep.title);
+    fireEvent.click(screen.getByRole('radio', { name: /Custom/ }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '37' } });
+    fireEvent.click(screen.getByRole('link', { name: 'Activity' }));
+    await screen.findByRole('heading', { name: 'Activity' });
+    fireEvent.click(screen.getByRole('link', { name: 'Focus' }));
+    await screen.findByRole('heading', { name: 'Ready to focus?' });
+    expect(screen.getByText(second.upcomingNextStep.title)).toBeTruthy();
+    expect(readSavedState().activeTimer).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Start focus · 37 minutes' }));
+    await screen.findByRole('button', { name: 'Pause' });
+    const saved = readSavedState();
+    expect(
+      saved.focusSessions.find((item) => item.id === saved.activeTimer?.sessionId)
+    ).toMatchObject({
+      journeyId: second.journey.id,
+      nextStepId: second.upcomingNextStep.id,
+      plannedMinutes: 37,
+    });
+  });
+
+  it('drops a deleted draft step and respects an explicit link to a different Journey', async () => {
+    const state = createSeedAppState();
+    const { journey, currentNextStep, upcomingNextStep } = createSecondJourney();
+    state.journeys.push(journey);
+    state.nextSteps.push(currentNextStep, upcomingNextStep);
+    const router = await renderFocus(
+      state,
+      `/focus?journeyId=${journey.id}&nextStepId=${upcomingNextStep.id}`
+    );
+    await screen.findByText(upcomingNextStep.title);
+    fireEvent.click(screen.getByRole('radio', { name: /50/ }));
+    await router.navigate({ to: '/streaks' });
+    await screen.findByRole('heading', { name: 'Activity' });
+    expect(appRepository.deleteUpcomingNextStep(journey.id, upcomingNextStep.id).status).toBe(
+      'saved'
+    );
+    await router.navigate({ to: '/focus' });
+    await screen.findByText(currentNextStep.title);
+    expect(screen.getByRole('button', { name: 'Start focus · 50 minutes' })).toBeTruthy();
+    await router.navigate({ to: '/streaks' });
+    await screen.findByRole('heading', { name: 'Activity' });
+    await router.navigate({ to: '/focus', search: { journeyId: 'journey-learn-guitar' } });
+    await screen.findByText('Practice the F chord transition');
+    expect(screen.getByRole('button', { name: 'Start focus · 25 minutes' })).toBeTruthy();
+    expect(readSavedState().activeTimer).toBeNull();
+  });
+
+  it('guides an empty Journey through adding a step and returning without starting', async () => {
+    const state = createSeedAppState();
+    const { journey } = createSecondJourney();
+    state.journeys.push(journey);
+    await renderFocus(state, `/focus?journeyId=${journey.id}`);
+    await screen.findByText('No current Next step');
+    expect(screen.queryByText(/Your Next step is set/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change Next step' })).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: 'Add a Next step' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Next step' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a Next step' }));
+    fireEvent.change(dialog.getByLabelText('Next step'), {
+      target: { value: 'Outline chapter one' },
+    });
+    fireEvent.click(dialog.getByRole('button', { name: 'Add Next step' }));
+    await screen.findByText('Outline chapter one');
+    fireEvent.click(screen.getByRole('link', { name: 'Focus' }));
+    await screen.findByRole('heading', { name: 'Ready to focus?' });
+    expect(screen.getByText('Outline chapter one')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Start focus/ })).toHaveProperty('disabled', false);
+    expect(readSavedState().activeTimer).toBeNull();
+  });
+
+  it('marks Focus in the ready state with the latest Journey and 25 minutes selected', async () => {
     await renderFocus(createSeedAppState());
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Ready to focus?' })).toBeTruthy();
@@ -261,14 +341,14 @@ describe('Timer Setup', () => {
     expect(screen.getByText(/Every 25 focused minutes fills one Pomodoro/i)).toBeTruthy();
     expect(screen.getByText(/This session adds 25 focused minutes to Learn guitar/i)).toBeTruthy();
     expect(screen.queryByText(/pomodoro block/i)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Start 25 minutes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start focus · 25 minutes' })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Change Journey' }).getAttribute('aria-haspopup')
     ).toBe('dialog');
     expect(
       screen.getByRole('button', { name: 'Change Next step' }).getAttribute('aria-haspopup')
     ).toBe('dialog');
-    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Focus' }).getAttribute('aria-current')).toBe('page');
   });
 
   it.each([
@@ -384,7 +464,7 @@ describe('Timer Setup', () => {
     );
 
     await renderFocus(state);
-    fireEvent.click(await screen.findByRole('button', { name: 'Start 37 minutes' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start focus · 37 minutes' }));
 
     expect(await screen.findByRole('heading', { name: '37:00' })).toBeTruthy();
     const saved = readSavedState();
@@ -439,7 +519,7 @@ describe('Timer Setup', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Minutes' }), {
       target: { value: '40' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Start 40 minutes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start focus · 40 minutes' }));
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
@@ -514,7 +594,7 @@ describe('Timer Setup', () => {
     fireEvent.change(input, { target: { value: '5' } });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(input.getAttribute('aria-invalid')).toBe('false');
-    expect(screen.getByRole('button', { name: 'Start 5 minutes' })).toHaveProperty(
+    expect(screen.getByRole('button', { name: 'Start focus · 5 minutes' })).toHaveProperty(
       'disabled',
       false
     );
@@ -527,13 +607,13 @@ describe('Timer Setup', () => {
   it('persists one running session and restores the active state after repeated Start clicks', async () => {
     const startFocusSession = vi.spyOn(appRepository, 'startFocusSession');
     await renderFocus(createSeedAppState());
-    const start = await screen.findByRole('button', { name: 'Start 25 minutes' });
+    const start = await screen.findByRole('button', { name: 'Start focus · 25 minutes' });
 
     fireEvent.click(start);
     fireEvent.click(start);
 
     expect(await screen.findByRole('heading', { name: '25:00' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start 25 minutes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start focus · 25 minutes' })).toBeNull();
     expect(startFocusSession).toHaveBeenCalledTimes(1);
 
     const state = readSavedState();
@@ -562,16 +642,16 @@ describe('Timer Setup', () => {
     });
     await renderFocus(createSeedAppState());
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start 25 minutes' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start focus · 25 minutes' }));
 
     expect(
       await screen.findByText(
         "We couldn't start your focus session. Nothing was recorded. Try again."
       )
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start 25 minutes' }).hasAttribute('disabled')).toBe(
-      false
-    );
+    expect(
+      screen.getByRole('button', { name: 'Start focus · 25 minutes' }).hasAttribute('disabled')
+    ).toBe(false);
     expect(readSavedState().activeTimer).toBeNull();
   });
 
@@ -579,13 +659,13 @@ describe('Timer Setup', () => {
     await renderFocus(createPausedState());
 
     expect(await screen.findByRole('heading', { name: '18:45' })).toBeTruthy();
-    expect(document.title).toBe('18:45 — 1000 Pomodoros');
+    expect(document.title).toBe('18:45 — Made of Minutes');
     expect(screen.getByText('Paused')).toBeTruthy();
-    expect(screen.getByText('1000 Pomodoros')).toBeTruthy();
+    expect(screen.getByText('Made of Minutes')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Finish early' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel session' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start 25 minutes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start focus · 25 minutes' })).toBeNull();
   });
 });
 
@@ -635,6 +715,7 @@ describe('Running Focus Timer', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
     expect(await screen.findByText('Paused')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('Focus session paused');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Resume' }));
 
     const saved = readSavedState();
     expect(saved.activeTimer?.status).toBe('paused');
@@ -652,19 +733,19 @@ describe('Running Focus Timer', () => {
       })
     );
 
-    expect(document.title).toBe('02:05 — 1000 Pomodoros');
+    expect(document.title).toBe('02:05 — Made of Minutes');
 
     now.mockReturnValue(baseTime + 1_000);
     fireEvent(document, new Event('visibilitychange'));
-    await waitFor(() => expect(document.title).toBe('02:04 — 1000 Pomodoros'));
+    await waitFor(() => expect(document.title).toBe('02:04 — Made of Minutes'));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
     const pausedHeading = await screen.findByRole('heading', { name: /^\d{2}:\d{2}$/ });
-    expect(document.title).toBe(`${pausedHeading.textContent} — 1000 Pomodoros`);
+    expect(document.title).toBe(`${pausedHeading.textContent} — Made of Minutes`);
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await screen.findByRole('button', { name: 'Pause' });
-    expect(document.title).toMatch(/^\d{2}:\d{2} — 1000 Pomodoros$/);
+    expect(document.title).toMatch(/^\d{2}:\d{2} — Made of Minutes$/);
   });
 
   it('toggles completion sound accessibly and keeps the choice across pause and resume', async () => {
@@ -748,7 +829,7 @@ describe('Running Focus Timer', () => {
     void router.navigate({ to: '/home' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
     expect(readSavedState().activeTimer?.status).toBe('running');
-    expect(document.title).toBe('1000 Pomodoros');
+    expect(document.title).toBe('Made of Minutes');
   });
 
   it('shows and operates the fullscreen control only when the API is available', async () => {
@@ -765,6 +846,36 @@ describe('Running Focus Timer', () => {
     await waitFor(() => expect(requestFullscreen).toHaveBeenCalledTimes(1));
   });
 
+  it('recovers the original v1 backup, restores the title and credits five minutes once across a remount', async () => {
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now);
+    const state = createRunningState({ remainingSeconds: 1200, accumulatedFocusedSeconds: 300 });
+    const timer = state.activeTimer;
+    const result = appRepository.importState({
+      format: '1000-pomodoros.app-state',
+      version: 1,
+      exportedAt: new Date(now).toISOString(),
+      state,
+    });
+    expect(result.status).toBe('saved');
+    const restored = JSON.parse(localStorage.getItem('1000-pomodoros:app-state:v1') ?? 'null');
+    expect(restored.activeTimer).toEqual(timer);
+    const router = await renderFocus(restored);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(document.title).toContain('20:00');
+    expect(document.title).toContain('Made of Minutes');
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish early' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/focus/complete'));
+    const saved = readSavedState();
+    expect(saved.activeTimer).toBeNull();
+    cleanup();
+    await renderFocus(saved, '/focus/complete?sessionId=session-running');
+    await screen.findByRole('heading', { level: 1 });
+    expect(readSavedState().focusSessions.filter((row) => row.id === 'session-running')).toEqual([
+      expect.objectContaining({ status: 'completed', focusedMinutes: 5 }),
+    ]);
+    expect(readSavedState().focusSessions).toHaveLength(state.focusSessions.length);
+  });
   it('finalizes an elapsed timer once and routes to completion', async () => {
     const playSound = vi.spyOn(focusSound, 'playFocusCompletionSound').mockResolvedValue();
     const complete = vi.spyOn(appRepository, 'completeRunningFocusSession');
@@ -782,7 +893,7 @@ describe('Running Focus Timer', () => {
       focusedMinutes: 25,
     });
     expect(playSound).toHaveBeenCalledTimes(1);
-    expect(document.title).toBe('1000 Pomodoros');
+    expect(document.title).toBe('Made of Minutes');
   });
 
   it('catches up from 00:33 through a 50-minute milestone completion and repairs titles', async () => {
@@ -792,7 +903,7 @@ describe('Running Focus Timer', () => {
     const router = await renderFocus(createMilestoneBoundaryState(baseTime));
 
     expect(await screen.findByRole('heading', { name: '00:33' })).toBeTruthy();
-    expect(document.title).toBe('00:33 — 1000 Pomodoros');
+    expect(document.title).toBe('00:33 — Made of Minutes');
 
     now.mockReturnValue(baseTime + 34_000);
     fireEvent(document, new Event('visibilitychange'));

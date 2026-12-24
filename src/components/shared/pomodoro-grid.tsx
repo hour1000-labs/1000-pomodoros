@@ -15,6 +15,7 @@ export function PomodoroGrid({
   renderLimit = 100,
   latestIndex,
   milestoneIndexes = [],
+  summarize = false,
   highlightedIndexes = [],
   selectableIndexes,
   onSelect,
@@ -28,6 +29,7 @@ export function PomodoroGrid({
   renderLimit?: number;
   latestIndex?: number;
   milestoneIndexes?: number[];
+  summarize?: boolean;
   highlightedIndexes?: number[];
   selectableIndexes?: number[];
   onSelect?: (index: number) => void;
@@ -80,6 +82,7 @@ export function PomodoroGrid({
           return (
             <PomodoroBlock
               key={index}
+              decorative={summarize && !latest && !milestone && !highlighted && state !== 'partial'}
               state={state}
               fraction={fraction}
               label={label}

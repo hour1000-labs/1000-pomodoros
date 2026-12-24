@@ -1,13 +1,18 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Snowflake } from 'lucide-react';
-import { useState } from 'react';
-
+import { ChevronLeft, ChevronRight, Flame, Plus, Snowflake } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ApplicationLayout } from '@/features/journeys/components/application-layout';
 import { ApplicationStateBoundary } from '@/features/journeys/components/application-state-boundary';
+import { HomeRecentSessions } from '@/features/journeys/components/home-recent-sessions';
+import { HomeWeeklyProgress } from '@/features/journeys/components/home-weekly-progress';
+import { JourneyDetailBlockDialog } from '@/features/journeys/components/journey-detail-block-dialog';
+import { deriveHomeData, deriveRecentSessions } from '@/features/journeys/home-data';
+import { deriveMonthlyPomodoroActivity } from '@/features/journeys/monthly-pomodoro-activity-data';
 import { useCurrentLocalDate } from '@/hooks/use-current-local-date';
+import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import { normalizeLocalMonth } from '@/lib/local-date';
 import type { AppState } from '@/lib/models';
+import { getCountableFocusSessions } from '@/lib/progress';
 import { deriveStreakMonth, deriveStreakSummary } from '@/lib/streaks';
 
 import { StreakCalendar, StreakCalendarLegend } from './streak-calendar';
@@ -43,6 +48,17 @@ export function StreakContent({ now, state }: { now: Date; state: AppState }) {
   const currentMonth = { year: now.getFullYear(), monthIndex: now.getMonth() };
   const currentMonthNumber = getMonthNumber(currentMonth);
   const [selectedMonth, setSelectedMonth] = useState<MonthSelection>(currentMonth);
+  const [selectedId, select] = useState(state.lastActiveJourneyId);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const [adding, setAdding] = useState(false);
+  const journey = state.journeys.find((item) => item.id === selectedId) ?? state.journeys[0];
+  const activity = deriveMonthlyPomodoroActivity(state, { ...selectedMonth, now });
+  const entries = getCountableFocusSessions(state.focusSessions).filter((session) => {
+    const date = new Date(session.endedAt ?? session.startedAt);
+    return (
+      date.getMonth() === selectedMonth.monthIndex && date.getFullYear() === selectedMonth.year
+    );
+  });
   const summary = deriveStreakSummary(
     state.focusSessions,
     state.journeys.map(({ id }) => id),
@@ -64,126 +80,161 @@ export function StreakContent({ now, state }: { now: Date; state: AppState }) {
 
   return (
     <ApplicationLayout>
-      <div className="mx-auto w-full max-w-[44rem]">
-        <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 font-bold text-sm hover:text-pomodoro-red"
-          to="/home"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Back to Home
-        </Link>
+      <div className="mx-auto w-full max-w-[64rem]">
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <h1 className="mr-auto mb-0 font-extrabold text-3xl tracking-tight sm:text-4xl">
+            Activity
+          </h1>
+          {journey && (
+            <>
+              <Button ref={addRef} onClick={() => setAdding(true)}>
+                <Plus aria-hidden="true" /> Add activity
+              </Button>
+              {adding && (
+                <JourneyDetailBlockDialog
+                  journeyId={journey.id}
+                  activityJourney={journey.name}
+                  activityChoices={{ journeys: state.journeys, select }}
+                  contributions={[]}
+                  blockIndex={null}
+                  onOpenChange={(open) => {
+                    setAdding(open);
+                    if (!open) requestAnimationFrame(() => addRef.current?.focus());
+                  }}
+                />
+              )}
+            </>
+          )}
+        </div>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <section
+            aria-labelledby="streak-month-heading"
+            className="min-w-0 overflow-hidden rounded-[20px] border border-ink/10 bg-card shadow-xs"
+          >
+            <header className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 py-4 sm:px-5">
+              <Button
+                aria-label="View previous month"
+                onClick={() => moveMonth(-1)}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <ChevronLeft aria-hidden="true" />
+              </Button>
+              <h2
+                aria-live="polite"
+                className="mb-0 text-center font-bold text-lg leading-tight tracking-[-0.025em] sm:text-2xl"
+                id="streak-month-heading"
+              >
+                {getMonthLabel(selectedMonth)}
+              </h2>
+              <Button
+                aria-label="View next month"
+                disabled={!canViewNextMonth}
+                onClick={() => moveMonth(1)}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            </header>
 
-        <header className="mt-8 border-ink/8 border-b pb-10">
-          <p className="mb-4 font-bold text-ink/60 text-xs uppercase tracking-wider">
-            Current streak
-          </p>
-          <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-pomodoro-red/40 bg-pomodoro-red/5 text-pomodoro-red sm:size-14"
-            >
-              <Flame className="size-6 fill-pomodoro-red stroke-[1.75] sm:size-7" />
-            </span>
-            <h1
-              aria-label={`Current streak: ${summary.currentStreak} ${streakUnit}`}
-              className="mb-0 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0 tracking-tight"
-            >
-              <span className="font-extrabold text-[clamp(4rem,20vw,7rem)] text-ink tabular-nums leading-none tracking-[-0.05em]">
-                {summary.currentStreak}
-              </span>
-              <span className="font-bold text-2xl text-ink/70 tracking-tight sm:text-3xl">
-                {streakUnit}
-              </span>
-            </h1>
-          </div>
+            <div className="border-ink/10 border-t">
+              <section
+                aria-label={`${getMonthLabel(selectedMonth)} totals`}
+                className="border-ink/8 border-b"
+              >
+                <p className="m-0 border-ink/10 border-b bg-ink/[0.02] px-5 py-3 text-center font-semibold text-sm">
+                  {formatFocusedDuration(activity.focusedMinutes)} focused ·{' '}
+                  {activity.totalPomodoros.toFixed(2).replace(/\.?0+$/, '')} Pomodoros
+                </p>
+                <dl className="m-0 grid grid-cols-2 divide-x divide-ink/8">
+                  <div className="min-w-0 px-3 py-3 sm:px-6">
+                    <dt className="mt-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
+                      Days practiced
+                    </dt>
+                    <dd className="m-0 flex items-center gap-2 font-extrabold text-2xl text-ink tabular-nums sm:text-2xl">
+                      <Flame
+                        aria-hidden="true"
+                        className="size-5 fill-pomodoro-red text-pomodoro-red"
+                      />
+                      {month?.practicedDays ?? 0}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 px-3 py-3 sm:px-6">
+                    <dt className="mt-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
+                      Freezes used
+                    </dt>
+                    <dd className="m-0 flex items-center gap-2 font-extrabold text-2xl text-ink tabular-nums sm:text-2xl">
+                      <Snowflake aria-hidden="true" className="size-5 text-ink/60" />
+                      {month?.freezesUsed ?? 0}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
 
-          <p className="mt-5 mb-0 text-ink/70 text-sm">{getTodayMessage(summary.todayState)}</p>
-          <p className="mt-2 mb-0 text-ink/60 text-sm">
-            Personal best: {summary.longestStreak} {bestUnit} · {summary.freezesAvailable}{' '}
-            {freezeUnit} available
-          </p>
-          <p className="mt-6 mb-0 max-w-[55ch] text-ink/70 leading-relaxed">
-            Focus for at least 5 minutes in any Journey to count today.
-          </p>
-          <p className="mt-2 mb-0 font-bold text-sm">
-            {summary.qualifyingDaysUntilNextFreeze} focus {focusDayUnit} to next freeze
-          </p>
-        </header>
-
-        <section aria-labelledby="streak-month-heading" className="mt-10">
-          <header className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-3">
-            <Button
-              aria-label="View previous month"
-              onClick={() => moveMonth(-1)}
-              size="icon"
-              type="button"
-              variant="ghost"
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <h2
-              aria-live="polite"
-              className="mb-0 text-center font-bold text-xl leading-tight tracking-[-0.025em] sm:text-3xl"
-              id="streak-month-heading"
-            >
-              {getMonthLabel(selectedMonth)}
-            </h2>
-            <Button
-              aria-label="View next month"
-              disabled={!canViewNextMonth}
-              onClick={() => moveMonth(1)}
-              size="icon"
-              type="button"
-              variant="ghost"
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </header>
-
-          <div className="mt-6 overflow-hidden rounded-2xl border border-ink/8 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.02),0_8px_24px_rgba(0,0,0,0.03)] ring-1 ring-ink/5">
-            <section
-              aria-label={`${getMonthLabel(selectedMonth)} totals`}
-              className="border-ink/8 border-b"
-            >
-              <dl className="m-0 grid grid-cols-2 divide-x divide-ink/8">
-                <div className="min-w-0 p-4 sm:px-6">
-                  <dt className="mt-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
-                    Days practiced
-                  </dt>
-                  <dd className="m-0 flex items-center gap-2 font-extrabold text-2xl text-ink tabular-nums sm:text-3xl">
-                    <Flame
-                      aria-hidden="true"
-                      className="size-5 fill-pomodoro-red text-pomodoro-red"
-                    />
-                    {month?.practicedDays ?? 0}
-                  </dd>
-                </div>
-                <div className="min-w-0 p-4 sm:px-6">
-                  <dt className="mt-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
-                    Freezes used
-                  </dt>
-                  <dd className="m-0 flex items-center gap-2 font-extrabold text-2xl text-ink tabular-nums sm:text-3xl">
-                    <Snowflake aria-hidden="true" className="size-5 text-ink/60" />
-                    {month?.freezesUsed ?? 0}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            <div className="px-2 py-4 sm:px-5 sm:py-6">
-              <StreakCalendar
-                asOfDateKey={summary.asOfDateKey}
-                daysByDate={summary.daysByDate}
-                monthIndex={selectedMonth.monthIndex}
-                year={selectedMonth.year}
-              />
+              <div
+                key={getMonthLabel(selectedMonth)}
+                className="month-grid px-2 py-4 sm:px-5 sm:py-6"
+              >
+                <StreakCalendar
+                  asOfDateKey={summary.asOfDateKey}
+                  daysByDate={summary.daysByDate}
+                  monthIndex={selectedMonth.monthIndex}
+                  year={selectedMonth.year}
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="mt-5">
-            <StreakCalendarLegend />
+            <div className="border-ink/10 border-t px-4 py-4">
+              <StreakCalendarLegend />
+            </div>
+          </section>
+          <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-1">
+            <header className="rounded-[20px] border border-ink/10 bg-card p-6 shadow-xs">
+              <p className="mb-4 font-bold text-ink/60 text-xs uppercase tracking-wider">
+                Current streak
+              </p>
+              <div className="flex items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-[12px] bg-pomodoro-red/10 text-pomodoro-red sm:size-14"
+                >
+                  <Flame className="size-6 fill-pomodoro-red stroke-[1.75] sm:size-7" />
+                </span>
+                <h2
+                  aria-label={`Current streak: ${summary.currentStreak} ${streakUnit}`}
+                  className="mb-0 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0 tracking-tight"
+                >
+                  <span className="font-extrabold text-[clamp(2.5rem,10vw,3.5rem)] text-ink tabular-nums leading-none tracking-[-0.05em]">
+                    {summary.currentStreak}
+                  </span>
+                  <span className="font-bold text-ink/70 text-xl tracking-tight">{streakUnit}</span>
+                </h2>
+              </div>
+
+              <p className="mt-5 mb-0 text-ink/70 text-sm">{getTodayMessage(summary.todayState)}</p>
+              <p className="mt-2 mb-0 text-ink/60 text-sm">
+                Personal best: {summary.longestStreak} {bestUnit} · {summary.freezesAvailable}{' '}
+                {freezeUnit} available
+              </p>
+              <p className="mt-5 mb-0 max-w-[55ch] border-ink/10 border-t pt-4 text-ink/70 text-sm leading-relaxed">
+                Focus for at least 5 minutes in any Journey to count today.
+              </p>
+              <p className="mt-2 mb-0 font-bold text-sm">
+                {summary.qualifyingDaysUntilNextFreeze} focus {focusDayUnit} to next freeze
+              </p>
+            </header>
+            <HomeWeeklyProgress weekly={deriveHomeData(state, now).weekly} />
           </div>
-        </section>
+        </div>
+        <div className="mt-10">
+          <HomeRecentSessions
+            now={now}
+            sessions={deriveRecentSessions(state, entries, entries.length)}
+          />
+        </div>
       </div>
     </ApplicationLayout>
   );

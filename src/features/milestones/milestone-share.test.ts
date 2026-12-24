@@ -8,6 +8,39 @@ import {
 } from './milestone-share';
 
 describe('milestone sharing', () => {
+  it.each([
+    [60, '25 hours'],
+    [1000, '416 hours 40 minutes'],
+  ] as const)('keeps the earned value and final section for %i tomatoes', (count, time) => {
+    const start = Math.max(0, count - 100);
+    const payload = createMilestoneSharePayload({
+      journeyName: 'Learn guitar',
+      milestoneName: `${time} focused`,
+      focusedMinutes: count * 25,
+      earnedAt: '2026-08-02T09:25:00.000Z',
+      targetBlockCount: count,
+      milestoneSectionStartIndex: start,
+      milestoneSectionBlockCount: count - start,
+    });
+    expect(payload.pomodoros).toBe(count);
+    expect(payload.summary).toContain(time);
+    expect(payload.sectionStartIndex + payload.sectionBlockCount).toBe(count);
+    expect(payload.sectionBlockCount).toBeLessThanOrEqual(100);
+  });
+  it('mentions the earned duration only once in an automatic checkpoint caption', () => {
+    const payload = createMilestoneSharePayload({
+      journeyName: 'Learn guitar',
+      milestoneName: '12 hours 30 minutes focused',
+      focusedMinutes: 750,
+      earnedAt: '2026-08-02T09:25:00.000Z',
+      targetBlockCount: 30,
+      milestoneSectionStartIndex: 0,
+      milestoneSectionBlockCount: 30,
+    });
+    expect(payload.summary).toContain('Learn guitar');
+    expect(payload.summary).toContain('30 Pomodoros');
+    expect(payload.summary.match(/12 hours 30 minutes/g)).toHaveLength(1);
+  });
   it('builds a public summary from only the earned milestone fields', () => {
     const payload = createMilestoneSharePayload({
       journeyName: 'Learn guitar',
@@ -22,9 +55,10 @@ describe('milestone sharing', () => {
     expect(payload.summary).toContain('First Pomodoro');
     expect(payload.summary).toContain('Learn guitar');
     expect(payload.summary).toContain('1000-pomodoros/');
+    expect(payload.summary).toContain('Made of Minutes · What are you making with your minutes?');
     expect(payload.summary).not.toContain('reason');
     expect(payload.summary).not.toContain('/milestones/');
-    expect(payload.filename).toBe('1000-pomodoros-first-pomodoro.png');
+    expect(payload.filename).toBe('made-of-minutes-first-pomodoro.png');
   });
 
   it('renders a deterministic full-resolution card with bounded progress', () => {

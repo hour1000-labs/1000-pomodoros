@@ -45,6 +45,20 @@ async function renderLandingPage(state: AppState) {
 }
 
 describe('LandingPage', () => {
+  it('replays illustrative progress without recording practice or awarding milestones', async () => {
+    await renderLandingPage(createJourneyFreeState());
+    const replay = await screen.findByRole('button', { name: 'Replay 25 hours' });
+    const original = localStorage.getItem(APP_STORAGE_KEY);
+    expect(screen.queryByRole('img', { name: /^Pomodoro 1: complete/ })).toBeNull();
+    expect(screen.getByRole('figure', { name: '60 complete pomodoros out of 60' })).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Choose a Made of Minutes backup file' })
+    ).toBeNull();
+    fireEvent.click(replay);
+    expect(screen.getByText('60 tomatoes · 25 hours')).toBeTruthy();
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBe(original);
+  });
+
   it('presents the core promise, product preview, 3-step explanation, and onboarding actions for a Journey-free state', async () => {
     await renderLandingPage(createJourneyFreeState());
 
@@ -52,7 +66,7 @@ describe('LandingPage', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Turn focused work into visible progress',
+        name: 'Great things are made of minutes.',
       })
     ).toBeTruthy();
     expect(
@@ -65,21 +79,19 @@ describe('LandingPage', () => {
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('link', { name: /Start/ })).toBeNull();
     const hero = screen.getByRole('region', {
-      name: 'Turn focused work into visible progress',
+      name: 'Great things are made of minutes.',
     });
-    expect(
-      within(hero).getByRole('link', { name: 'Start your first Journey' }).getAttribute('href')
-    ).toBe('/onboarding/journey');
+    expect(within(hero).getByRole('link', { name: 'Start a Journey' }).getAttribute('href')).toBe(
+      '/onboarding/journey'
+    );
     const closingCta = screen.getByRole('region', {
-      name: 'Your progress starts with one Journey',
+      name: 'What are you making with your minutes?',
     });
     expect(
-      within(closingCta)
-        .getByRole('link', { name: 'Start your first Journey' })
-        .getAttribute('href')
+      within(closingCta).getByRole('link', { name: 'Start a Journey' }).getAttribute('href')
     ).toBe('/onboarding/journey');
     const onboardingLinks = screen.getAllByRole('link', {
-      name: 'Start your first Journey',
+      name: 'Start a Journey',
     });
     expect(onboardingLinks).toHaveLength(2);
     expect(
@@ -104,10 +116,10 @@ describe('LandingPage', () => {
     expect(screen.queryByRole('button', { name: /Export/ })).toBeNull();
 
     // Embedded Product Preview Frame checks
-    expect(screen.getByText('Learn guitar')).toBeTruthy();
+    expect(screen.getByText('Example · Learn guitar')).toBeTruthy();
     expect(screen.getByText('Practice the F chord transition')).toBeTruthy();
-    expect(screen.getByText('25:00')).toBeTruthy();
-    expect(screen.getByText('43 / 50')).toBeTruthy();
+    expect(screen.getByText('1 tomato · 25:00')).toBeTruthy();
+    expect(screen.getByText('60 tomatoes · 25 hours')).toBeTruthy();
 
     // 3-step Core Loop explanation checks
     expect(screen.getByRole('heading', { level: 2, name: 'How it works' })).toBeTruthy();
@@ -132,7 +144,7 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: 'Your progress starts with one Journey',
+        name: 'What are you making with your minutes?',
       })
     ).toBeTruthy();
     expect(
@@ -142,7 +154,7 @@ describe('LandingPage', () => {
 
   it('restores saved progress from the landing page and continues to Home', async () => {
     const router = await renderLandingPage(createJourneyFreeState());
-    const input = screen.getByLabelText('Choose a 1000 Pomodoros backup file');
+    const input = screen.getByLabelText('Choose a Made of Minutes backup file');
     const backupFile = new File(
       [JSON.stringify(createAppExport(createSeedAppState()))],
       'progress-backup.json',
@@ -163,7 +175,7 @@ describe('LandingPage', () => {
   it('opens the sample Journey only after explicit exploration', async () => {
     const router = await renderLandingPage(createJourneyFreeState());
 
-    // Main page H1 is "Turn focused work into visible progress", not "Learn guitar"
+    // Main page H1 is "Great things are made of minutes.", not "Learn guitar"
     expect(screen.queryByRole('heading', { level: 1, name: 'Learn guitar' })).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: 'Explore a sample Journey' }));
 
@@ -187,7 +199,7 @@ describe('LandingPage', () => {
     expect(
       screen.queryByRole('heading', {
         level: 1,
-        name: 'Turn focused work into visible progress',
+        name: 'Great things are made of minutes.',
       })
     ).toBeNull();
   });

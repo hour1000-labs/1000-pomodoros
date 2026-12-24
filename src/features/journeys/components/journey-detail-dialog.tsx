@@ -46,16 +46,33 @@ export function JourneyDetailDialog({
       return;
     }
 
-    wasOpen.current = true;
-    returnFocusElement.current =
-      getReturnFocusRef.current?.() ??
-      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    if (!wasOpen.current) {
+      wasOpen.current = true;
+      returnFocusElement.current =
+        getReturnFocusRef.current?.() ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    }
     (initialFocusRef?.current ?? closeButtonRef.current)?.focus();
 
+    // Keep the background out of virtual cursor navigation. A portalled picker
+    // can still open above this dialog because it mounts after these siblings.
+    const background: HTMLElement[] = [];
+    let layer: HTMLElement | null = dialogRef.current?.parentElement ?? null;
+    while (layer?.parentElement && layer !== document.body) {
+      for (const sibling of layer.parentElement.children) {
+        if (sibling !== layer && sibling instanceof HTMLElement && !sibling.hasAttribute('inert')) {
+          sibling.setAttribute('inert', '');
+          background.push(sibling);
+        }
+      }
+      layer = layer.parentElement;
+    }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || dialogRef.current?.querySelector('[aria-expanded="true"]'))
+        return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onOpenChangeRef.current(false);
@@ -89,6 +106,7 @@ export function JourneyDetailDialog({
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      for (const element of background) element.removeAttribute('inert');
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -100,7 +118,7 @@ export function JourneyDetailDialog({
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div
         aria-hidden="true"
-        className="absolute inset-0 cursor-default bg-ink/20 supports-backdrop-filter:backdrop-blur-xs"
+        className="absolute inset-0 cursor-default bg-black/30 backdrop-blur-xs dark:bg-black/60"
       />
       <div
         ref={dialogRef}
@@ -110,7 +128,7 @@ export function JourneyDetailDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         className={cn(
-          'relative z-10 grid w-full max-w-sm gap-4 rounded-xl border border-ink/20 bg-popover p-4 text-popover-foreground text-sm shadow-[0_16px_48px_rgba(25,24,22,0.16)] outline-none',
+          'relative z-10 grid max-h-[calc(100dvh-2rem)] w-full max-w-sm gap-4 overflow-y-auto overscroll-contain rounded-[18px] border border-ink/10 bg-popover p-4 text-popover-foreground text-sm shadow-[0_16px_48px_rgba(25,24,22,0.16)] outline-none',
           className
         )}
       >

@@ -120,6 +120,22 @@ function expectBefore(first: Element, second: Element) {
 }
 
 describe('HomeScreen', () => {
+  it.each([
+    [24, 4, '2 hours 30 minutes'],
+    [25, 5, '2 hours 5 minutes'],
+    [29, 9, '25 minutes'],
+    [30, 0, '4 hours 10 minutes'],
+  ] as const)('shows the correct ten-tomato section at %i tomatoes', async (count, filled, remaining) => {
+    const state = createHomeActivityState(count);
+    state.milestones = [];
+    state.journeys[0].targetMinutes = 50 * 25;
+    await renderHome(state);
+    const progress = await screen.findByText(`${remaining} to next checkpoint`);
+    const strip = progress.closest('a');
+    expect(strip?.querySelectorAll('[data-state="complete"]')).toHaveLength(filled);
+    expect(strip?.querySelectorAll('[data-state="future"]')).toHaveLength(10 - filled);
+  });
+
   it('renders the seeded local-day summary in the intended section order', async () => {
     await renderHome(createSeedAppState());
 

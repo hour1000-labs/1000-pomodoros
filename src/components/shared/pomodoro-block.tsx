@@ -19,6 +19,7 @@ export function PomodoroBlock({
   latest = false,
   milestone = false,
   highlighted = false,
+  decorative = false,
   pomodoroIndex,
   onSelect,
   dialogId,
@@ -31,6 +32,7 @@ export function PomodoroBlock({
   latest?: boolean;
   milestone?: boolean;
   highlighted?: boolean;
+  decorative?: boolean;
   pomodoroIndex?: number;
   onSelect?: () => void;
   dialogId?: string;
@@ -39,7 +41,7 @@ export function PomodoroBlock({
 }) {
   const rawId = useId().replaceAll(':', '');
   const fillClipId = `pomodoro-fill-${rawId}`;
-  const inkFilterId = `pomodoro-ink-${rawId}`;
+  const gradientId = `pomodoro-ink-${rawId}`;
   const defaultFraction = state === 'partial' ? 0.5 : state === 'future' ? 0 : 1;
   const rawFraction = fraction ?? defaultFraction;
   const clampedFraction = Number.isFinite(rawFraction)
@@ -66,6 +68,7 @@ export function PomodoroBlock({
     className
   );
   const partialStyle = {
+    '--pomodoro-index': pomodoroIndex ?? 0,
     '--pomodoro-fill': `${renderedFraction * 100}%`,
   } as CSSProperties;
   const dataAttributes = {
@@ -98,16 +101,11 @@ export function PomodoroBlock({
               y="6"
             />
           </clipPath>
-          <filter id={inkFilterId} x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" result="noise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale="0.6"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
+          <radialGradient id={gradientId} cx=".35" cy=".24" r=".8">
+            <stop stopColor="#ff7957" />
+            <stop offset=".5" stopColor="#ff4739" />
+            <stop offset="1" stopColor="#cf2027" />
+          </radialGradient>
         </defs>
         {isLatest ? (
           <circle
@@ -121,28 +119,29 @@ export function PomodoroBlock({
         ) : null}
         <path className="fill-paper" d={TOMATO_BODY_PATH} />
         <path
-          className="fill-pomodoro-red"
           clipPath={`url(#${fillClipId})`}
-          filter={`url(#${inkFilterId})`}
+          fill={`url(#${gradientId})`}
           d={TOMATO_BODY_PATH}
           data-pomodoro-fill="true"
         />
         <path
-          className="fill-none stroke-ink"
+          className="fill-none stroke-ink/30"
           d={TOMATO_BODY_PATH}
           data-pomodoro-outline="true"
           strokeLinejoin="round"
           strokeWidth="1.75"
         />
         <path
-          className="fill-ink stroke-ink"
+          className={
+            renderedFraction ? 'fill-green-600 stroke-green-600' : 'fill-ink/40 stroke-ink/40'
+          }
           d="m14 8.5-3.9-2.6 2.15 3.65L14 8.5l1.75 1.05L17.9 5.9 14 8.5Z"
           data-pomodoro-calyx="true"
           strokeLinejoin="round"
           strokeWidth="0.75"
         />
         <path
-          className="fill-none stroke-ink"
+          className={renderedFraction ? 'stroke-green-600' : 'stroke-ink/40'}
           d="M14 7.25V3.75"
           data-pomodoro-stem="true"
           strokeLinecap="round"
@@ -182,6 +181,7 @@ export function PomodoroBlock({
       className={commonClass}
       style={partialStyle}
       role="img"
+      aria-hidden={decorative || undefined}
       aria-label={label}
       aria-current={isLatest || undefined}
       {...dataAttributes}

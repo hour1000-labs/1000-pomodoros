@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { BookOpen, Code, Guitar, Mountain, Palette } from 'lucide-react';
 import { useId } from 'react';
 import { MilestoneProgress } from '@/components/shared/milestone-progress';
 import { Button } from '@/components/ui/button';
@@ -11,22 +12,35 @@ function formatJourneyStatus(status: Journey['status']) {
 }
 
 export function JourneyCard({
+  duration,
   journeyId,
   name,
   focusedTime,
+  goal,
   milestoneLabel,
   milestonePercent,
   nextStep,
   status,
 }: {
+  duration: string;
   journeyId: string;
   name: string;
   focusedTime: string;
+  goal: string;
   milestoneLabel: string;
   milestonePercent: number;
   nextStep: NextStep | null;
   status: Journey['status'];
 }) {
+  const Icon = /guitar|piano|song|music/i.test(name)
+    ? Guitar
+    : /read|writ|book|novel/i.test(name)
+      ? BookOpen
+      : /paint|draw|art|design/i.test(name)
+        ? Palette
+        : /code|develop|program|app/i.test(name)
+          ? Code
+          : Mountain;
   const isActive = status === 'active';
   const nextStepLabel =
     nextStep?.title ?? (isActive ? 'Add your next action' : 'No current Next step');
@@ -53,6 +67,7 @@ export function JourneyCard({
           aria-describedby={summaryDescriptionId}
         >
           <span className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <Icon className="size-6 self-center text-pomodoro-red" aria-hidden="true" />
             <span className="font-extrabold text-2xl text-ink tracking-tight underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
               {name}
             </span>
@@ -63,6 +78,7 @@ export function JourneyCard({
             )}
           </span>
           <span className="block text-ink/60 text-sm">{focusedTime} focused</span>
+          <span className="block text-ink/70 text-sm">Journey goal · {goal}</span>
           <span className="mt-4 block text-sm">
             <span className="font-bold">Next step:</span>{' '}
             <span className="[overflow-wrap:anywhere]">{nextStepLabel}</span>
@@ -74,7 +90,7 @@ export function JourneyCard({
             <Link
               to="/focus"
               search={{ journeyId, nextStepId: nextStep.id }}
-              aria-label={`Start 25:00 for ${nextStep.title} in ${name}`}
+              aria-label={`Start ${duration} for ${nextStep.title} in ${name}`}
             >
               Start
             </Link>

@@ -1,8 +1,8 @@
 {
   "id": ".",
-  "short_name": "1000 Pomodoros",
-  "name": "1000 Pomodoros — Visual Progress Tracker",
-  "description": "Choose one clear Next step, focus for 25 minutes, and build visible progress toward a meaningful goal.",
+  "short_name": "Made of Minutes",
+  "name": "Made of Minutes — Focus Timer & Practice Tracker",
+  "description": "A Pomodoro focus timer and practice tracker. Pick a skill, focus for 25 minutes and watch your tomato collection grow.",
   "icons": [
     {
       "src": "favicon.png",
@@ -26,6 +26,6 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "theme_color": "#c10134",
+  "theme_color": "#cf3032",
   "background_color": "#ffffff"
 }

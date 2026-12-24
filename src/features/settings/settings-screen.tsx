@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { Download, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AppearanceToggle, MotionToggle } from '@/components/shared/appearance';
 
 import { ImportSavedData } from '@/components/shared/import-saved-data';
 import { ScreenHeader } from '@/components/shared/screen-header';
@@ -20,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { ApplicationLayout } from '@/features/journeys/components/application-layout';
 import { ApplicationStateBoundary } from '@/features/journeys/components/application-state-boundary';
+import { JourneyDetailEditNameDialog } from '@/features/journeys/components/journey-detail-edit-name-dialog';
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import type { AppState, Journey } from '@/lib/models';
 import { getFocusedMinutes } from '@/lib/progress';
@@ -35,7 +37,7 @@ function getPluralizedLabel(count: number, singular: string, plural = `${singula
 }
 
 function createBackupFileName() {
-  return `1000-pomodoros-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  return `made-of-minutes-backup-${new Date().toISOString().slice(0, 10)}.json`;
 }
 
 function journeyHasActiveWork(state: AppState, journeyId: string) {
@@ -62,7 +64,7 @@ function DeleteJourneyDialog({
   onConfirm: () => void;
 }) {
   const [confirmInput, setConfirmInput] = useState('');
-  const isMatch = confirmInput.trim() === journey.name.trim();
+  const isMatch = confirmInput === journey.name;
 
   return (
     <Dialog
@@ -83,8 +85,7 @@ function DeleteJourneyDialog({
         <div className="flex flex-col gap-4">
           <div className="rounded-md border border-pomodoro-red/30 bg-pomodoro-red/10 p-3 text-ink text-sm">
             <p className="mb-0">
-              Permanently delete “{journey.name}” and all of its Next steps, focus sessions,
-              milestones, and focused progress.
+              This removes all Next steps, focus sessions, milestones and progress for this Journey.
               {hasActiveWork
                 ? ' An active focus session for this Journey is currently running or paused and will also be ended.'
                 : ''}
@@ -134,7 +135,35 @@ function DeleteJourneyDialog({
   );
 }
 
+function EditJourneyButton({ journey }: { journey: Journey }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        ref={trigger}
+        aria-label={`Edit ${journey.name}`}
+        onClick={() => setOpen(true)}
+      >
+        <Pencil aria-hidden="true" /> Edit Journey
+      </Button>
+      <JourneyDetailEditNameDialog
+        kind="journey"
+        value={journey.name}
+        reason={journey.reason}
+        open={open}
+        onOpenChange={setOpen}
+        getReturnFocus={() => trigger.current}
+        onSave={(name, reason) => appRepository.renameJourney(journey.id, name, reason)}
+      />
+    </>
+  );
+}
+
 function SettingsContent({ state }: { state: AppState }) {
+  const [goalMessage, setGoalMessage] = useState('');
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null);
   const [deletionFeedback, setDeletionFeedback] = useState<SettingsFeedback | null>(null);
 
@@ -181,17 +210,79 @@ function SettingsContent({ state }: { state: AppState }) {
   }
 
   return (
-    <ApplicationLayout>
+    <ApplicationLayout className="max-w-[52rem]">
       <ScreenHeader
-        eyebrow="Your data"
+        className="[&_h1]:font-extrabold"
         title="Settings"
         description="Manage saved Journeys or move your progress between devices with a local backup."
       />
 
-      <div className="mt-10 grid max-w-reading gap-6">
+      <div className="mt-6 grid gap-5">
+        <section
+          className="grid gap-5 rounded-2xl border border-ink/10 bg-card p-5 shadow-xs sm:p-6"
+          aria-label="Preferences"
+        >
+          <div className="flex items-center justify-between font-bold">
+            Appearance
+            <AppearanceToggle />
+          </div>
+          <div className="flex items-center justify-between font-bold">
+            Reduce motion
+            <MotionToggle />
+          </div>
+          <form
+            className="grid gap-3 border-ink/10 border-t pt-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const input = new FormData(event.currentTarget).get('weekly');
+              const result = appRepository.setWeeklyGoal(
+                input
+                  ? {
+                      ...(state.weeklyGoal ?? {
+                        id: crypto.randomUUID(),
+                        createdAt: new Date().toISOString(),
+                        journeyId: null,
+                        weekStartsOn: 1,
+                      }),
+                      targetPomodoros: Number(input),
+                    }
+                  : null
+              );
+              setGoalMessage(
+                result.status === 'saved'
+                  ? 'Weekly goal saved.'
+                  : 'Could not save your weekly goal. Try again.'
+              );
+            }}
+          >
+            <label className="font-bold" htmlFor="weekly">
+              Weekly goal in Pomodoros
+            </label>
+            <p className="mb-0 text-ink/70 text-sm">
+              {state.journeys.find((item) => item.id === state.weeklyGoal?.journeyId)?.name ??
+                'All Journeys'}{' '}
+              · Leave blank to turn off.
+            </p>
+            <div className="flex gap-2">
+              <Input
+                key={state.weeklyGoal?.targetPomodoros ?? 'off'}
+                id="weekly"
+                name="weekly"
+                placeholder="Off"
+                type="number"
+                min={1}
+                max={403}
+                defaultValue={state.weeklyGoal?.targetPomodoros}
+                onChange={() => setGoalMessage('')}
+              />
+              <Button type="submit">Save goal</Button>
+            </div>
+            {goalMessage && <span role="status">{goalMessage}</span>}
+          </form>
+        </section>
         <section aria-labelledby="saved-data-heading">
-          <Card className="rounded-2xl border border-ink/8 bg-card py-0 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_8px_24px_rgba(0,0,0,0.03)] ring-1 ring-ink/5">
-            <CardHeader className="border-ink/8 border-b p-6 sm:p-8">
+          <Card className="gap-0 rounded-2xl border border-ink/10 bg-card py-0 shadow-xs ring-0">
+            <CardHeader className="border-ink/8 border-b p-5 sm:p-6">
               <CardTitle
                 id="saved-data-heading"
                 className="font-extrabold text-ink text-xl tracking-tight"
@@ -203,8 +294,8 @@ function SettingsContent({ state }: { state: AppState }) {
                 saved progress from this device.
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-6 sm:p-8">
-              <dl className="mb-7 grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <CardContent className="p-5 sm:p-6">
+              <dl className="mb-6 grid gap-3 sm:grid-cols-3 max-sm:[&>div]:flex max-sm:[&>div]:items-baseline max-sm:[&>div]:justify-between max-sm:[&>div]:gap-3 max-sm:[&_dd]:text-right max-sm:[&_dd]:text-base max-sm:[&_dt]:shrink-0">
                 <div>
                   <dt className="mb-1 font-bold text-ink/60 text-xs uppercase tracking-wider">
                     Journeys
@@ -249,7 +340,7 @@ function SettingsContent({ state }: { state: AppState }) {
                 </p>
               ) : null}
 
-              <div className="mt-6 flex gap-3 rounded-xl border border-ink/8 bg-ink/[0.02] p-4 text-ink/70 text-sm leading-relaxed">
+              <div className="mt-5 flex gap-3 rounded-xl border border-ink/8 bg-ink/[0.02] p-4 text-ink/70 text-sm leading-relaxed">
                 <ShieldCheck
                   aria-hidden="true"
                   className="mt-0.5 size-5 shrink-0 text-pomodoro-red"
@@ -264,8 +355,8 @@ function SettingsContent({ state }: { state: AppState }) {
         </section>
 
         <section aria-labelledby="manage-journeys-heading">
-          <Card className="rounded-2xl border border-ink/8 bg-card py-0 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_8px_24px_rgba(0,0,0,0.03)] ring-1 ring-ink/5">
-            <CardHeader className="border-ink/8 border-b p-6 sm:p-8">
+          <Card className="gap-0 rounded-2xl border border-ink/10 bg-card py-0 shadow-xs ring-0">
+            <CardHeader className="border-ink/8 border-b p-5 sm:p-6">
               <CardTitle
                 id="manage-journeys-heading"
                 className="font-extrabold text-ink text-xl tracking-tight"
@@ -276,7 +367,7 @@ function SettingsContent({ state }: { state: AppState }) {
                 Review or remove saved Journeys from this device.
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-6 sm:p-8">
+            <CardContent className="p-5 sm:p-6">
               {state.journeys.length === 0 ? (
                 <div className="text-ink/70 text-sm">
                   <p className="mb-4">No saved Journeys on this device.</p>
@@ -299,7 +390,7 @@ function SettingsContent({ state }: { state: AppState }) {
                     return (
                       <li
                         key={journey.id}
-                        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:[&>div:first-child]:mr-auto"
                       >
                         <div>
                           <p className="mb-1 font-bold text-base text-ink">{journey.name}</p>
@@ -308,6 +399,7 @@ function SettingsContent({ state }: { state: AppState }) {
                             {getPluralizedLabel(journeySessionsCount, 'session')}
                           </p>
                         </div>
+                        <EditJourneyButton journey={journey} />
                         <DeleteJourneyDialog
                           journey={journey}
                           hasActiveWork={hasActiveWork}

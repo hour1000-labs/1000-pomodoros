@@ -106,7 +106,7 @@ export interface AppRepository {
   subscribe(listener: () => void): () => void;
   saveOnboardingDraft(draft: OnboardingDraft | null): RepositorySaveResult;
   upsertJourney(journey: Journey): RepositorySaveResult;
-  renameJourney(journeyId: string, name: string): RepositorySaveResult;
+  renameJourney(journeyId: string, name: string, reason?: string): RepositorySaveResult;
   updateJourneyTarget(journeyId: string, targetMinutes: number): RepositorySaveResult;
   deleteJourney(journeyId: string): RepositorySaveResult;
   upsertNextStep(nextStep: NextStep): RepositorySaveResult;
@@ -599,7 +599,7 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
     if (state === null) {
       return toSaveError(
         'invalid-import-file',
-        'This file is not a supported 1000 Pomodoros backup.'
+        'This file is not a supported Made of Minutes backup.'
       );
     }
 
@@ -672,19 +672,21 @@ export function createLocalStorageRepository(options: RepositoryOptions = {}): A
     }));
   }
 
-  function renameJourney(journeyId: string, name: string) {
+  function renameJourney(journeyId: string, name: string, reason?: string) {
     return update((state) => {
       if (getJourneyNameError(name) !== null) return state;
 
       const journey = state.journeys.find(({ id }) => id === journeyId);
       const trimmedName = name.trim();
-      if (journey === undefined || journey.name === trimmedName) return state;
+      const motivation = reason?.trim() ?? journey?.reason ?? '';
+      if (journey === undefined || (journey.name === trimmedName && journey.reason === motivation))
+        return state;
 
       return {
         ...state,
         journeys: state.journeys.map((currentJourney) =>
           currentJourney.id === journeyId
-            ? { ...currentJourney, name: trimmedName }
+            ? { ...currentJourney, name: trimmedName, reason: motivation }
             : currentJourney
         ),
       };

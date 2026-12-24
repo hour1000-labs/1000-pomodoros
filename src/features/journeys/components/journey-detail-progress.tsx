@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MilestoneProgress } from '@/components/shared/milestone-progress';
 import { PomodoroBlock } from '@/components/shared/pomodoro-block';
@@ -182,6 +182,7 @@ export function JourneyDetailProgress({
   const [view, setView] = useState<JourneyDetailView>(() =>
     readPersistedJourneyView(journeyId, readOnly)
   );
+  const afterGrid = useRef<HTMLElement>(null);
   const [fullView, setFullView] = useState(false);
   const [visibleSectionCount, setVisibleSectionCount] = useState(() =>
     Math.min(FULL_VIEW_BATCH_SIZE, totalSections)
@@ -280,6 +281,14 @@ export function JourneyDetailProgress({
               </p>
             </div>
 
+            <Button
+              type="button"
+              variant="outline"
+              className="sr-only focus:not-sr-only focus:m-2"
+              onClick={() => afterGrid.current?.focus()}
+            >
+              Skip Pomodoro grid
+            </Button>
             {fullView ? (
               <div className="grid gap-8 p-4 sm:p-6">
                 {visibleSectionIndexes.map((sectionIndex) => {
@@ -357,7 +366,12 @@ export function JourneyDetailProgress({
               </div>
             )}
 
-            <div className="grid gap-5 border-ink/8 border-t px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:px-6">
+            <section
+              ref={afterGrid}
+              tabIndex={-1}
+              aria-label="Checkpoint progress"
+              className="grid gap-5 border-ink/8 border-t px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:px-6"
+            >
               <MilestoneProgress
                 value={nextMilestonePercentage}
                 label={
@@ -372,7 +386,7 @@ export function JourneyDetailProgress({
               ) : activeMilestoneTarget !== null ? (
                 <p className="mb-0 text-ink/65 text-sm sm:text-right">Final Journey milestone</p>
               ) : null}
-            </div>
+            </section>
           </div>
 
           <div className="mt-5">

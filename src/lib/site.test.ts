@@ -16,10 +16,10 @@ import {
 
 describe('site identity', () => {
   it('keeps the public identity and canonical share URL together', () => {
-    expect(SITE_NAME).toBe('1000 Pomodoros');
-    expect(SITE_TITLE).toBe('1000 Pomodoros — Visual Progress Tracker');
+    expect(SITE_NAME).toBe('Made of Minutes');
+    expect(SITE_TITLE).toBe('Made of Minutes — Focus Timer & Practice Tracker');
     expect(SITE_DESCRIPTION).toBe(
-      'Choose one clear Next step, focus for 25 minutes, and build visible progress toward a meaningful goal.'
+      'A Pomodoro focus timer and practice tracker. Pick a skill, focus for 25 minutes and watch your tomato collection grow.'
     );
     expect(SITE_URL).toBe('https://hour1000-labs.github.io/1000-pomodoros/');
     expect(SITE_SOCIAL_IMAGE_URL).toBe(`${SITE_URL}og-image.png`);

@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Scripts, useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
+import { AppearanceSync } from '@/components/shared/appearance';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DEFAULT_DOCUMENT_TITLE } from '@/lib/focus-timer';
 import { getPublicAssetPath, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
@@ -17,7 +18,7 @@ export const Route = createRootRoute({
       },
       {
         name: 'theme-color',
-        content: '#c10134',
+        content: '#cf3032',
       },
       {
         name: 'description',
@@ -63,6 +64,7 @@ function RootDocument({ children }: Readonly<{ children: React.ReactNode }>) {
       </head>
       <body>
         <TooltipProvider>
+          <AppearanceSync />
           <DocumentTitleManager />
           {children}
         </TooltipProvider>

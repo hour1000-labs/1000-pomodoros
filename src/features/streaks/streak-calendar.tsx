@@ -1,5 +1,4 @@
 import { Snowflake } from 'lucide-react';
-
 import { formatFocusedDuration } from '@/lib/format-focused-duration';
 import {
   compareLocalDateKeys,
@@ -103,10 +102,10 @@ function CalendarDay({
         <span
           aria-hidden="true"
           className={cn(
-            'absolute inset-y-1',
+            'absolute inset-y-1.5',
             isInSelectedMonth ? 'bg-pomodoro-red' : 'bg-pomodoro-red/10',
-            hasPreviousSequenceDay ? 'left-0' : 'left-1 rounded-l-full',
-            hasNextSequenceDay ? 'right-0' : 'right-1 rounded-r-full'
+            hasPreviousSequenceDay ? 'left-0' : 'left-1 rounded-l-[10px]',
+            hasNextSequenceDay ? 'right-0' : 'right-1 rounded-r-[10px]'
           )}
         />
       ) : null}
@@ -116,7 +115,7 @@ function CalendarDay({
           <span
             aria-hidden="true"
             className={cn(
-              'inline-flex size-8 items-center justify-center gap-0.5 rounded-full border border-dashed bg-paper text-[0.6875rem] tabular-nums',
+              'inline-flex size-8 items-center justify-center gap-0.5 rounded-[8px] border border-dashed bg-paper text-[0.6875rem] tabular-nums',
               isInSelectedMonth
                 ? 'border-ink font-bold text-ink'
                 : 'border-ink/50 font-normal text-ink/60',
@@ -130,7 +129,7 @@ function CalendarDay({
           <span
             aria-hidden="true"
             className={cn(
-              'inline-flex size-9 items-center justify-center rounded-full text-xs tabular-nums',
+              'inline-flex size-9 items-center justify-center rounded-[8px] text-xs tabular-nums',
               isInSelectedMonth && day?.state === 'practiced' && 'font-bold text-paper',
               !isInSelectedMonth && day?.state === 'practiced' && 'font-normal text-ink/65',
               isInSelectedMonth && day?.state === 'missed' && 'font-medium text-ink/60',
@@ -233,20 +232,20 @@ export function StreakCalendarLegend() {
       className="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0 text-ink/60 text-xs"
     >
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-4 rounded-full bg-pomodoro-red" />
+        <span aria-hidden="true" className="size-4 rounded-[4px] bg-pomodoro-red" />
         Focus day
       </li>
       <li className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="inline-flex size-4 items-center justify-center rounded-full border border-ink border-dashed bg-paper text-ink"
+          className="inline-flex size-4 items-center justify-center rounded-[8px] border border-ink border-dashed bg-paper text-ink"
         >
           <Snowflake className="size-2.5" />
         </span>
         Freeze used
       </li>
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-4 rounded-full ring-2 ring-ink ring-inset" />
+        <span aria-hidden="true" className="size-4 rounded-[4px] ring-2 ring-ink ring-inset" />
         Today
       </li>
     </ul>

@@ -64,10 +64,10 @@ function TargetForm({ draft }: { draft: OnboardingDraft }) {
     <OnboardingLayout>
       <div className="mx-auto w-full max-w-[42rem]">
         <section className="w-full min-w-0">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3">
             <p className="mb-0 shrink-0 font-bold text-ink/60 text-sm">3 of 4</p>
-            <span className="h-px w-24 bg-ink/20" aria-hidden="true">
-              <span className="block h-px w-3/4 bg-pomodoro-red" />
+            <span className="h-1 w-24 overflow-hidden rounded-sm bg-ink/20" aria-hidden="true">
+              <span className="block h-full w-3/4 bg-pomodoro-red" />
             </span>
           </div>
 
@@ -106,14 +106,18 @@ function TargetForm({ draft }: { draft: OnboardingDraft }) {
               </p>
             ) : null}
 
-            <div className="mt-6 flex items-center justify-between">
+            <div className="mt-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Button asChild variant="link" className="px-0 text-ink">
                 <Link to="/onboarding/motivation">
                   <ArrowLeft aria-hidden="true" className="size-4" />
                   Back
                 </Link>
               </Button>
-              <PrimaryButton type="submit" className="min-w-36" disabled={isSaving}>
+              <PrimaryButton
+                type="submit"
+                className="w-full sm:w-auto sm:min-w-36"
+                disabled={isSaving}
+              >
                 {isSaving ? 'Saving…' : 'Choose a Next step'}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </PrimaryButton>

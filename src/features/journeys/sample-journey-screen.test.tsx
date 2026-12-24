@@ -76,7 +76,7 @@ describe('SampleJourneyScreen', () => {
     expect(screen.queryByRole('link', { name: 'Home' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Journey' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Journeys' })).toBeNull();
-    expect(screen.getByRole('link', { name: '1000 Pomodoros' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Made of Minutes' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Start 25:00/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Mark complete' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Journey actions for / })).toBeNull();
@@ -89,12 +89,12 @@ describe('SampleJourneyScreen', () => {
   it('returns to the landing page when the brand is clicked', async () => {
     const { router, savedState } = await renderSampleJourney();
 
-    fireEvent.click(screen.getByRole('link', { name: '1000 Pomodoros' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Made of Minutes' }));
 
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Turn focused work into visible progress',
+        name: 'Great things are made of minutes.',
       })
     ).toBeTruthy();
     expect(router.state.location.pathname).toBe('/');

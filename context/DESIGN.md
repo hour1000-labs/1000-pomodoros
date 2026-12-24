@@ -1,11 +1,11 @@
 ---
-version: 1.0.0
-name: 1000 Pomodoros — Obsidian & Vermilion Minimalist Design System
-description: An award-winning, editorial-grade minimalist design system that transforms focused practice into a tangible, beautiful chronicle of mastery.
+version: 2.0.0
+name: Made of Minutes — Focus companion
+description: A Pomodoro focus timer and practice tracker with a tomato companion.
 colors:
-  primary: "#121110" # Obsidian Ink
-  secondary: "#FDFCFB" # Chalk Canvas / Paper
-  tertiary: "#C10134" # Vermilion Pomodoro Red
+  primary: "#18181B" # Ink
+  secondary: "#F5F5F7" # Mist
+  tertiary: "#CF3032" # Red
   card: "#FFFFFF" # Pure Card Paper
   border: "rgba(18, 17, 16, 0.08)" # Hairline Divider
 typography:
@@ -87,7 +87,7 @@ rounded:
   none: 0px
   sm: 6px
   md: 10px
-  lg: 14px
+  lg: 24px
   xl: 20px
   full: 9999px
 spacing:
@@ -105,7 +105,7 @@ spacing:
   content-max: 1140px
 components:
   button-primary:
-    backgroundColor: "{colors.tertiary}"
+    backgroundColor: "{colors.primary}"
     textColor: "#FFFFFF"
     typography: "{typography.label-lg}"
     rounded: "{rounded.md}"
@@ -125,61 +125,29 @@ components:
     fillColor: "{colors.tertiary}"
     outlineColor: "{colors.primary}"
   logo-mark:
-    asset: logo.png
+    asset: companion-logo.svg
     size: 32px
-    treatment: existing tomato mascot with transparent background
+    treatment: smiling tomato with transparent background
 iconography:
   family: Lucide
   style: 2px rounded outline icons with familiar silhouettes
   color: "{colors.primary}"
 ---
 
-# 1000 Pomodoros Design System — Obsidian & Vermilion Edition
+# Made of Minutes
 
-## Design Philosophy
+Great things are made of minutes. The main task on each screen should be clear even when the illustration is hidden. Use the 21 states in the approved walkthrough as the visual reference. Keep real saved values, session safeguards and the existing checkpoint ladder.
 
-The design centers around **"Precision Mastery"**: the union of high-contrast Swiss typography, Dieter Rams-inspired functional minimalism, tactile modern micro-interactions, and atmospheric immersion.
+## Appearance and layout
 
-### Key Tenets
+Use Manrope with compact, heavy headings and tabular timer digits. Pair the small smiling mark with the full wordmark. Use white cards on mist with ink text and #CF3032 accents. In dark mode use #101012 for the canvas, #222226 for cards, #FAFAFA for text and #FF6665 for accents. Use 10px corners for rectangular controls and invert primary actions in dark mode. Give menus a 14px shell, 8px highlighted rows, visible checks and keyboard focus. Use a brief press response and respect reduced motion. Mark practiced dates with a continuous band and freezes with a snowflake. Reserve tomato units for the collection. Use 20–26px card corners and subtle shadows.
 
-1. **Quiet Confidence**: Generous negative space, razor-sharp hairline borders (`border-ink/[0.08]`), and rich contrast.
-2. **Unified Typographic Hierarchy**: Manrope carries display, editorial, timer, and statistical readouts, with tabular numerals preserving stable digit widths where numbers change.
-3. **Singular Focus**: Exactly one high-contrast primary Vermilion action per view. Peripheral controls gracefully recede.
-4. **Spring Physics**: Dynamic micro-interactions powered by natural spring curves (`cubic-bezier(0.16, 1, 0.3, 1)`) for tactile button scaling, drawer reveals, and card hover elevations.
-5. **Atmospheric Focus Stage**: Ambient illumination and low-contrast peripheral chrome during active timer sessions to foster deep flow.
-6. **Zero Fluff**: Every pixel, token, and line directly serves tracking, focusing, or reviewing mastery.
+Keep the active destination bold on a tinted background. Reserve room below content for the five labeled destinations. Hide the dock during running and paused sessions. On narrow screens stack the companion above the task, wrap progress into rows of five and prioritize timer controls on short screens. Give controls at least 44px of touch space and visible keyboard focus.
 
-## Color System
+## Practice and rewards
 
-- **Obsidian Ink (`#121110`)**: Deep carbon black for headlines, structural outlines, stems, and high-emphasis controls.
-- **Chalk Paper (`#FDFCFB`)**: Warm, premium off-white canvas that eliminates eye strain while preserving crisp contrast.
-- **Card Paper (`#FFFFFF`)**: Pure white elevated card surfaces with subtle hairline borders.
-- **Vermilion Pomodoro Red (`#C10134`)**: Electrifying, disciplined red used exclusively for the single primary action, completed Pomodoro units, active progress indicators, and milestone moments.
-- **Hairline Border (`rgba(18, 17, 16, 0.08)`)**: Ultra-delicate border that provides clear structure without visual weight.
-- **OLED Dark Canvas (`#0A0908` background, `#141312` card, `#1B1A19` popovers)**: Instrument-grade dark mode with specular highlights (`ring-1 ring-white/10`).
+The headphone companion rests before starting, nods gently during practice and stops when paused. A smile acknowledges credited work. Reserve the gold medal for earned milestones. Honor system and in-app reduced motion, leaving all totals and actions available.
 
-## Typography Scale
+One full tomato equals 25 focused minutes. Fill partial fruit from the left, use red for completed fruit and outline future fruit. Label newly earned progress and manual activity. Keep the next checkpoint distinct from the full goal. A 1,000-tomato challenge takes 416h 40m. A 1,000-hour Journey takes 2,400 tomatoes.
 
-- **Headlines & Storytelling**: Manrope 800 with tight negative tracking (`-0.03em` to `-0.04em`).
-- **Readouts & Timers**: Manrope with tabular figures (`tnum`) for countdown timers, statistical counts, target hours, and calendar day numbers.
-- **Body & Labels**: Manrope 400/500/700 for maximum readability and legibility.
-
-## Motion & Micro-Interactions
-
-- **Spring Curve**: `--ease-spring: cubic-bezier(0.16, 1, 0.3, 1)` for fluid, mass-bearing transitions.
-- **Button Scaling**: `active:scale-[0.98]` tactile press effect, reset with `motion-reduce:active:scale-100` when reduced motion is requested.
-- **Accessible Motion**: All animations and spring scaling gracefully fall back to zero transform when `prefers-reduced-motion: reduce` is enabled.
-
-## Visual Units: The Geometric Tomato & "Ink Stamp" Metaphor
-
-The Pomodoro unit is rendered as a clean, modern geometric tomato informed by Japanese Inkan (seal) stationery:
-- **Complete**: Solid Vermilion `#C10134` ink fill with organic bleed texture (`<feTurbulence>` displacement filter), Obsidian `#121110` stem, and crisp outline.
-- **Partial**: Vermilion fill clipped cleanly from left to right according to elapsed minutes (e.g. 5m = 20%, 15m = 60%), sitting inside an Obsidian outline with ink bleed.
-- **Future / Unearned**: Empty Chalk/White fill with a subtle Obsidian hairline outline.
-- **Active / Newly Earned**: Triggers the tactile physical `@keyframes ink-stamp` press animation (scale-down, micro-rotation settling, and opacity bloom) with an active focus ring indicator.
-
-## Logo & Iconography
-
-The existing `logo.png` is the canonical product mascot. It appears beside the accessible `1000 Pomodoros` wordmark in the app. Browser chrome continues to use the appropriately sized `favicon.png`, while the larger install icons remain available for platform-specific surfaces.
-
-Navigation and controls use Lucide's familiar 2px rounded outline icons. Icons support labels and never carry meaning through color alone.
+A share preview uses the original earned time, Journey name, date, milestone, collection section and discreet signature. Keep the reason, reflections, private routes and Next steps out of public copy. Never publish automatically.

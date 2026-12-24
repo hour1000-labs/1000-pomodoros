@@ -11,11 +11,11 @@ describe('BrandMark', () => {
     const image = container.querySelector('img');
     const text = container.querySelector('span span');
 
-    expect(image?.getAttribute('src')).toContain('logo.png');
+    expect(image?.getAttribute('src')).toContain('companion-logo.svg');
     expect(image?.getAttribute('alt')).toBe('');
     expect(image?.getAttribute('aria-hidden')).toBe('true');
     expect(image?.getAttribute('width')).toBe('32');
     expect(image?.getAttribute('height')).toBe('32');
-    expect(text?.textContent).toBe('1000 Pomodoros');
+    expect(text?.textContent).toBe('Made of Minutes');
   });
 });

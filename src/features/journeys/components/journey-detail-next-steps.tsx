@@ -102,15 +102,22 @@ export function JourneyDetailNextSteps({
     <>
       <section aria-labelledby="next-steps-heading">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-ink/15 border-b pb-3">
-          <h2 id="next-steps-heading" className="mb-0 font-bold text-2xl tracking-[-0.025em]">
+          <h2
+            id="next-steps-heading"
+            className="mb-0 font-bold text-xl tracking-[-0.025em] sm:text-2xl"
+          >
             Next steps
           </h2>
           {!readOnly ? (
             <Button
               data-next-step-add
+              className="max-[360px]:px-2"
               type="button"
               variant="outline"
-              onClick={() => changeAddOpen(true)}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                changeAddOpen(true);
+              }}
             >
               <Plus aria-hidden="true" />
               Add Next step
@@ -281,7 +288,7 @@ export function JourneyDetailCurrentStep({
   }
 
   return (
-    <aside className="min-w-0 border-ink/8 border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+    <aside className="min-w-0 lg:border-ink/8 lg:border-l lg:pl-8">
       <p className="mb-3 font-bold text-ink/60 text-xs uppercase tracking-wider">Next step</p>
       {currentStep ? (
         <>
@@ -354,7 +361,10 @@ export function JourneyDetailCurrentStep({
             <PrimaryButton
               type="button"
               className="hidden w-full md:inline-flex"
-              onClick={onRequestAdd}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                onRequestAdd();
+              }}
             >
               <Plus aria-hidden="true" />
               Add a Next step

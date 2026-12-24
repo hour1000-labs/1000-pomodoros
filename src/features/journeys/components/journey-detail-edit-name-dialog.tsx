@@ -14,8 +14,8 @@ type EditNameKind = 'journey' | 'next-step';
 const editNameConfig = {
   journey: {
     label: 'Journey name',
-    title: 'Edit Journey name',
-    description: 'Keep this label short and clear.',
+    title: 'Edit Journey',
+    description: 'Your reason stays out of milestone cards and captions.',
     maxLength: JOURNEY_NAME_MAX_LENGTH,
     getError: getJourneyNameError,
   },
@@ -30,6 +30,7 @@ const editNameConfig = {
 
 export function JourneyDetailEditNameDialog({
   kind,
+  reason = '',
   value,
   open,
   onOpenChange,
@@ -37,10 +38,11 @@ export function JourneyDetailEditNameDialog({
   getReturnFocus,
 }: {
   kind: EditNameKind;
+  reason?: string;
   value: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (value: string) => RepositorySaveResult;
+  onSave: (value: string, reason: string) => RepositorySaveResult;
   getReturnFocus?: () => HTMLElement | null;
 }) {
   const config = editNameConfig[kind];
@@ -49,6 +51,7 @@ export function JourneyDetailEditNameDialog({
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
   const inputRef = useRef<HTMLInputElement>(null);
+  const [motivation, setMotivation] = useState(reason);
   const [draft, setDraft] = useState(value);
   const [touched, setTouched] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -60,10 +63,11 @@ export function JourneyDetailEditNameDialog({
     if (!open) return;
 
     setDraft(value);
+    setMotivation(reason);
     setTouched(false);
     setIsSaving(false);
     setSaveError(null);
-  }, [open, value]);
+  }, [open, value, reason]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && isSaving) return;
@@ -83,7 +87,7 @@ export function JourneyDetailEditNameDialog({
     if (isSaving || validationError !== null) return;
 
     setIsSaving(true);
-    const result = onSave(draft.trim());
+    const result = onSave(draft.trim(), motivation);
 
     if (result.status === 'saved') {
       setIsSaving(false);
@@ -138,6 +142,18 @@ export function JourneyDetailEditNameDialog({
             {draft.length}/{config.maxLength}
           </span>
         </div>
+        {kind === 'journey' && (
+          <label className="block font-bold text-sm">
+            Your reason (private)
+            <textarea
+              className="mt-2 w-full rounded-[10px] border border-input bg-background p-3 font-normal text-base"
+              rows={3}
+              value={motivation}
+              maxLength={240}
+              onChange={(e) => setMotivation(e.target.value)}
+            />
+          </label>
+        )}
         {saveError ? (
           <p className="mt-3 mb-0 font-bold text-pomodoro-red text-sm" role="alert">
             {saveError}
@@ -153,7 +169,7 @@ export function JourneyDetailEditNameDialog({
             Cancel
           </Button>
           <PrimaryButton type="submit" disabled={isSaving}>
-            {isSaving ? 'Saving…' : 'Save name'}
+            {isSaving ? 'Saving…' : kind === 'journey' ? 'Save changes' : 'Save name'}
           </PrimaryButton>
         </div>
       </form>

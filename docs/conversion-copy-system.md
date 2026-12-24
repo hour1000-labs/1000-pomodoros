@@ -1,4 +1,4 @@
-# 1000 Pomodoros Conversion Copy System
+# Made of Minutes Conversion Copy System
 
 ## Navigation
 
@@ -10,11 +10,11 @@ Loading action: “Reading backup…”
 
 ## Hero
 
-Headline: “Turn focused work into visible progress”
+Headline: “Great things are made of minutes.”
 
 Subheadline: “Choose something that matters. Focus on one clear Next step for 25 minutes, then watch every session build toward it.”
 
-Primary CTA: “Start your first Journey”
+Primary CTA: “Start a Journey”
 
 Secondary CTA: “Explore a sample Journey”
 
@@ -54,11 +54,11 @@ Supporting copy: “Every focused minute fills the next tomato. A full 25-minute
 
 ## Final Landing Page CTA
 
-Headline: “Your progress starts with one Journey”
+Headline: “What are you making with your minutes?”
 
 Subheadline: “Choose something that matters and give it your next 25 focused minutes.”
 
-Primary CTA: “Start your first Journey”
+Primary CTA: “Start a Journey”
 
 Microcopy: “Free. No account required.”
 
@@ -128,9 +128,9 @@ Placeholder: “Draft the landing page hero”
 
 Microcopy: “Choose one concrete action you can make progress on in 25 minutes.”
 
-Primary CTA: “Start my first focus”
+Primary CTA: “Create Journey”
 
-Pending CTA: “Starting focus…”
+Pending CTA: “Creating Journey…”
 
 Back: “Back”
 
@@ -146,7 +146,7 @@ Current task label: “Next step”
 
 Duration label: “Duration”
 
-Primary CTA: “Start {duration} minutes”
+Primary CTA: “Start focus · {duration} minutes”
 
 Invalid-duration CTA: “Start focus”
 
@@ -186,6 +186,32 @@ Session complete: “Loading completed session”
 
 ## Public Metadata
 
-Title: “1000 Pomodoros — Visual Progress Tracker”
+Title: “Made of Minutes — Focus Timer & Practice Tracker”
 
-Description: “Choose one clear Next step, focus for 25 minutes, and build visible progress toward a meaningful goal.”
+Description: “A Pomodoro focus timer and practice tracker. Pick a skill, focus for 25 minutes and watch your tomato collection grow.”
+
+## Store listing
+
+**Made of Minutes**
+Focus Timer & Practice Tracker
+
+Great things are made of minutes.
+
+## Optional challenge
+
+The 1,000 Pomodoro Challenge. Collect 1,000 tomatoes over 416 hours and 40 minutes of focused practice. Pick a smaller goal or set your own. There’s no deadline.
+
+## Proposed campaign
+
+- Your first song is made of minutes.
+- Your first novel is made of minutes.
+- Your first business is made of minutes.
+- Your future self is made of minutes.
+
+### Launch draft
+
+Your first song is made of minutes. Start with the change from G to C. Give it 25 minutes and collect your first tomato. When you come back, Made of Minutes remembers where you left off. What are you making with your minutes? [Start a Journey](https://hour1000-labs.github.io/1000-pomodoros/).
+
+### Illustrative milestone caption
+
+I reached my first Pomodoro in Learn guitar. That’s 25 minutes of focused practice. Made of Minutes · What are you making with your minutes? [Start a Journey](https://hour1000-labs.github.io/1000-pomodoros/).

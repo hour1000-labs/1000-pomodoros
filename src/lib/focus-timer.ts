@@ -3,7 +3,7 @@ import type { ActiveTimer, FocusSession } from './models';
 const MILLISECONDS_PER_SECOND = 1_000;
 const SECONDS_PER_MINUTE = 60;
 export const MINIMUM_COUNTED_FOCUS_SECONDS = 5 * SECONDS_PER_MINUTE;
-export const DEFAULT_DOCUMENT_TITLE = '1000 Pomodoros';
+export const DEFAULT_DOCUMENT_TITLE = 'Made of Minutes';
 
 export function getRemainingSeconds(targetEndAt: string | null, now = Date.now()) {
   if (targetEndAt === null) return 0;

@@ -70,6 +70,7 @@ describe('StreakCalendar', () => {
       name: 'July 31, 2026: practiced, 25 minutes focused.',
     });
 
+    expect(focusDay.querySelector('img')).toBeNull();
     expect(focusDay.getAttribute('data-sequence-start')).toBe('true');
     expect(focusDay.getAttribute('data-sequence-end')).toBeNull();
     expect(freezeDay.getAttribute('data-sequence-start')).toBeNull();

@@ -243,11 +243,41 @@ describe('JourneyDetailScreen', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it('reopens a previously earned checkpoint from Journey detail without adding credit', async () => {
+    const state = createSeedAppState();
+    const earned = state.milestones.find(
+      (item) => item.earnedAt !== null && item.targetFocusedMinutes === 250
+    );
+    if (!earned) throw new Error('Expected an earned ten-tomato checkpoint');
+    await renderJourney(state);
+    await screen.findByRole('heading', { name: 'Learn guitar' });
+    const before = readSavedState().focusSessions;
+    const checkpointLink = () =>
+      screen
+        .queryAllByRole('link')
+        .find((link) => link.getAttribute('href') === `/milestones/${earned.id}`);
+    if (!checkpointLink()) {
+      fireEvent.click(screen.getByRole('button', { name: /^Pomodoro 10: complete, milestone/ }));
+      await screen.findByRole('dialog');
+    }
+    const link = checkpointLink();
+    expect(
+      link,
+      'Journey detail or its marked tomato should link to the earned milestone'
+    ).toBeDefined();
+    if (!link) return;
+    fireEvent.click(link);
+    expect(
+      await screen.findByRole('button', { name: 'Share milestone' }, { timeout: 3000 })
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '4 hours 10 minutes' })).toBeTruthy();
+    expect(readSavedState().focusSessions).toEqual(before);
+  });
   it('renders the seeded metrics, current section, and a bounded progressive full view', async () => {
     await renderJourney(createSeedAppState());
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Learn guitar' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: '1000 Pomodoros' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Made of Minutes' })).toBeNull();
     const journeysNavigation = screen.getByRole('link', { name: 'Journeys' });
     expect(journeysNavigation.getAttribute('href')).toBe('/journeys');
     expect(journeysNavigation.getAttribute('aria-current')).toBe('page');
@@ -261,6 +291,10 @@ describe('JourneyDetailScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Monthly activity' }).getAttribute('aria-pressed')
     ).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Skip Pomodoro grid' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('region', { name: 'Checkpoint progress' })
+    );
     expect(screen.getByText('30% · 7 pomodoros remaining')).toBeTruthy();
     expect(screen.getByText('Focused time')).toBeTruthy();
     const legend = screen.getByRole('list', { name: 'Pomodoro grid legend' });
@@ -716,15 +750,19 @@ describe('JourneyDetailScreen', () => {
     await renderJourney(createSeedAppState());
 
     let menu = openDropdownMenu('Journey actions for Learn guitar').menu;
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit name' }));
-    let dialog = screen.getByRole('dialog', { name: 'Edit Journey name' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit Journey' }));
+    let dialog = screen.getByRole('dialog', { name: 'Edit Journey' });
     const journeyInput = within(dialog).getByLabelText<HTMLInputElement>('Journey name');
     expect(journeyInput.value).toBe('Learn guitar');
+    fireEvent.change(within(dialog).getByLabelText('Your reason (private)'), {
+      target: { value: '  Play for my family  ' },
+    });
     fireEvent.change(journeyInput, { target: { value: '  Practice guitar  ' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save name' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => {
       expect(readSavedState().journeys[0]?.name).toBe('Practice guitar');
+      expect(readSavedState().journeys[0]?.reason).toBe('Play for my family');
     });
     expect(screen.getByRole('heading', { level: 1, name: 'Practice guitar' })).toBeTruthy();
     expect(
@@ -799,12 +837,12 @@ describe('JourneyDetailScreen', () => {
     await renderJourney(createSeedAppState());
 
     let menu = openDropdownMenu('Journey actions for Learn guitar').menu;
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit name' }));
-    let dialog = screen.getByRole('dialog', { name: 'Edit Journey name' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit Journey' }));
+    let dialog = screen.getByRole('dialog', { name: 'Edit Journey' });
     fireEvent.change(within(dialog).getByLabelText('Journey name'), {
       target: { value: 'x'.repeat(81) },
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save name' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
     expect(within(dialog).getByText('Journey name must be 80 characters or fewer.')).toBeTruthy();
     expect(readSavedState().journeys[0]?.name).toBe('Learn guitar');
 
@@ -834,11 +872,11 @@ describe('JourneyDetailScreen', () => {
     await renderJourney(createSeedAppState());
 
     const menu = openDropdownMenu('Journey actions for Learn guitar').menu;
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit name' }));
-    const dialog = screen.getByRole('dialog', { name: 'Edit Journey name' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit Journey' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit Journey' });
     const input = within(dialog).getByLabelText<HTMLInputElement>('Journey name');
     fireEvent.change(input, { target: { value: 'Retry this Journey name' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Save name' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     expect(
       within(dialog).getByText('Your Journey name could not be saved. Nothing changed. Try again.')

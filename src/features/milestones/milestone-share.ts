@@ -90,7 +90,11 @@ export function createMilestoneSharePayload({
   );
   const pomodoros = safeFocusedMinutes / POMODORO_MINUTES;
   const focusedDuration = formatFocusedDuration(safeFocusedMinutes);
-  const summary = `I reached ${milestoneName} in ${journeyName}: ${focusedDuration} focused (${formatPomodoroAmount(pomodoros)} ${formatPomodoroLabel(pomodoros)}). ${SITE_URL}`;
+  const intro =
+    milestoneName === `${focusedDuration} focused`
+      ? `I spent ${focusedDuration} on ${journeyName}`
+      : `I reached ${milestoneName} in ${journeyName} with ${focusedDuration} of focus`;
+  const summary = `${intro} (${formatPomodoroAmount(pomodoros)} ${formatPomodoroLabel(pomodoros)}). ${SITE_NAME} · What are you making with your minutes? ${SITE_URL}`;
 
   return {
     journeyName,
@@ -102,7 +106,7 @@ export function createMilestoneSharePayload({
     sectionStartIndex: safeSectionStartIndex,
     sectionBlockCount: safeSectionBlockCount,
     summary,
-    filename: `1000-pomodoros-${filenamePart(milestoneName)}.png`,
+    filename: `made-of-minutes-${filenamePart(milestoneName)}.png`,
   };
 }
 
@@ -229,12 +233,12 @@ function drawTomato(
     context.save();
     drawBodyPath();
     context.clip();
-    context.fillStyle = '#c10134';
+    context.fillStyle = '#cf3032';
     context.fillRect(x, y, size * Math.min(1, fraction), size);
     context.restore();
   }
 
-  context.strokeStyle = '#121110';
+  context.strokeStyle = '#18181b';
   context.lineWidth = Math.max(1, size * (1.75 / 28));
   context.lineJoin = 'round';
   drawBodyPath();
@@ -249,9 +253,9 @@ function drawTomato(
   context.lineTo(point(17.9, 0), point(5.9, 1));
   context.lineTo(point(14, 0), point(8.5, 1));
   context.closePath();
-  context.fillStyle = '#121110';
+  context.fillStyle = '#26833b';
   context.fill();
-
+  context.strokeStyle = '#26833b';
   context.beginPath();
   context.moveTo(point(14, 0), point(7.25, 1));
   context.lineTo(point(14, 0), point(3.75, 1));
@@ -263,9 +267,9 @@ function drawTomato(
     context.lineTo(point(24.5, 0), point(19.25, 1));
     context.lineTo(point(24.5, 0), point(23.5, 1));
     context.closePath();
-    context.fillStyle = '#121110';
+    context.fillStyle = '#18181b';
     context.fill();
-    context.strokeStyle = '#fdfcfb';
+    context.strokeStyle = '#f5f5f7';
     context.lineWidth = Math.max(0.75, size / 36);
     context.stroke();
   }
@@ -279,17 +283,17 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
   if (!context) throw new Error('Image preview is not supported in this browser.');
 
   context.clearRect(0, 0, MILESTONE_CARD_WIDTH, MILESTONE_CARD_HEIGHT);
-  context.fillStyle = '#fdfcfb';
+  context.fillStyle = '#f5f5f7';
   context.fillRect(0, 0, MILESTONE_CARD_WIDTH, MILESTONE_CARD_HEIGHT);
 
-  context.fillStyle = '#c10134';
+  context.fillStyle = '#cf3032';
   context.fillRect(0, 0, MILESTONE_CARD_WIDTH, 16);
 
-  context.fillStyle = '#121110';
+  context.fillStyle = '#18181b';
   context.font = '800 28px Manrope, Arial, sans-serif';
   context.fillText(SITE_NAME, 72, 84);
 
-  context.fillStyle = '#c10134';
+  context.fillStyle = '#cf3032';
   context.beginPath();
   context.arc(48, 74, 11, 0, Math.PI * 2);
   context.fill();
@@ -298,7 +302,7 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
   context.font = '700 22px Manrope, Arial, sans-serif';
   context.fillText('MILESTONE REACHED', 72, 150);
 
-  context.fillStyle = '#121110';
+  context.fillStyle = '#18181b';
   context.font = `800 ${payload.journeyName.length > 48 ? 38 : payload.journeyName.length > 30 ? 44 : 50}px Manrope, Arial, sans-serif`;
   const journeyLineHeight = payload.journeyName.length > 48 ? 44 : 54;
   const journeyLines = drawWrappedText(
@@ -311,7 +315,7 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
     2
   );
 
-  context.fillStyle = '#c10134';
+  context.fillStyle = '#cf3032';
   context.font = `800 ${payload.milestoneName.length > 48 ? 42 : payload.milestoneName.length > 30 ? 50 : 60}px Manrope, Arial, sans-serif`;
   const milestoneLineHeight = payload.milestoneName.length > 48 ? 46 : 58;
   const milestoneY = 214 + journeyLines * journeyLineHeight + 40;
@@ -319,7 +323,8 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
 
   context.fillStyle = '#6a6764';
   context.font = '600 24px Manrope, Arial, sans-serif';
-  context.fillText(`${formatFocusedDuration(payload.focusedMinutes)} focused`, 72, 488);
+  const durationLabel = `${formatFocusedDuration(payload.focusedMinutes)} focused`;
+  if (payload.milestoneName !== durationLabel) context.fillText(durationLabel, 72, 488);
   context.fillText(
     `${formatPomodoroAmount(payload.pomodoros)} ${formatPomodoroLabel(payload.pomodoros)}`,
     72,
@@ -338,7 +343,7 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
   context.lineWidth = 2;
   context.stroke();
 
-  context.fillStyle = '#121110';
+  context.fillStyle = '#18181b';
   context.font = '800 25px Manrope, Arial, sans-serif';
   context.fillText('Focused progress', panelX + 34, panelY + 54);
   context.fillStyle = '#6a6764';
@@ -384,7 +389,7 @@ export function drawMilestoneShareCard(canvas: HTMLCanvasElement, payload: Miles
     );
   }
 
-  context.fillStyle = '#c10134';
+  context.fillStyle = '#cf3032';
   context.font = '800 19px Manrope, Arial, sans-serif';
   context.fillText('Small sessions. Visible progress.', panelX + 34, gridEndY + 31);
   context.fillStyle = '#6a6764';
