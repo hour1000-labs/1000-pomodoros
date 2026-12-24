@@ -1,238 +1,40 @@
-# Current Feature: Made of Minutes
+# Current Feature: <feature name>
 
 <!-- One-sentence description of the feature or fix -->
-
-Rebrand the existing Pomodoro app as Made of Minutes and make each focus session feel like a visible contribution to a long-term Journey.
 
 ## Status
 
 <!-- Not Started | In Progress | Ready to Commit -->
 
-Ready to Commit
+Not Started
 
 ## Goal
 
 <!-- User-visible outcome of the feature -->
 
-Someone learning guitar, writing a novel, studying or building a project can return to their Next step, focus without distraction and see their accumulated effort grow one tomato at a time.
 
 ## Acceptance Criteria
 
-**Design selected · implementation verified.** Use the 21-screen Made of Minutes walkthrough as the visual reference. The requested feature start authorizes implementation only.
-
-- [x] **Interaction quality.** Buttons share compact corners and press feedback, menus share selection and focus states, calendar dates stay free of decorative tomatoes, and reduced motion suppresses movement.
-- [x] **Visual language.** All 21 screens follow the companion design below. Keep the same information hierarchy and actions in both appearances. The timer and the next action remain easy to spot even with the mascot hidden or motion disabled.
-- [x] **Navigation.** Every screen in the inventory is reachable through the stated user flow. Home, Journeys, Focus, Activity and Settings are the five main destinations. Mark the current destination with both shape or weight and color. Preserve in-progress work across navigation. Keep preview tools out of the product.
-- [x] **Journey management.** Users can create, switch and edit Journeys, manage ordered Next steps and review history. Retain the existing safeguards for changes during focus, imports and permanent deletion.
-- [x] **Activity and preferences.** Users can inspect monthly activity, add missed practice and review their streak, freezes and weekly goal. Preserve the five-minute global streak rule, historical reconciliation and backup controls.
-
-- [x] **Identity.** “Made of Minutes” appears consistently across the app, install and sharing surfaces. “Great things are made of minutes.” introduces a Pomodoro focus and practice tracker. Journey, Next step and Pomodoro retain their meanings.
-- [x] **First visit.** A visitor can see how practice accumulates, begin a Journey, resume onboarding or import progress. A clearly labeled example cannot award milestones or affect saved work. Returning users still reach Home.
-- [x] **Focus.** From a Journey, users can identify their Next step, confirm or adjust the duration and explicitly start focus. Keep the visible running timer, pause, resume, finish, interruption recovery, manual entry and current overtime safeguards. No new mandatory step or deadline.
-- [x] **Collect.** Completion shows credited time and the change to the collection once. One tomato represents 25 focused minutes. Preserve the five-minute session minimum, proportional left-to-right partial fills, red full tomatoes, outlined future tomatoes and separate labels for manual entries. Provide readable totals independent of color.
-- [x] **Celebrate and reflect.** Show the next automatic checkpoint separately from the full Journey goal. Make newly earned progress recognizable with or without motion. Keep activity history and past milestones accessible. No penalties for missed days, streak pressure or invented mastery claims.
-- [x] **Share by choice.** From an earned milestone, users can preview, share or save a branded card and caption using the original earned value. Nothing posts automatically. The public link opens a fresh start without exposing private Journey data.
-- [x] **Usability and continuity.** The approved direction works on phones and desktop, in light and dark appearances, with keyboard, zoom and reduced motion. Existing targets, saved activity, settings, backups and running sessions survive the rebrand.
+- [ ] Criterion 1
 
 ## Plan
 
 <!-- Implementation steps -->
 
-1. **Design baseline.** Follow the approved 21-screen walkthrough and protect existing data and session behavior.
-2. **Shared design and entry (01–06).** Inventory existing routes, components, brand surfaces and stable identifiers. Align design guidance and public copy. Define the shared light and dark palette, typography, controls, tomato artwork and motion states. Apply them to Home, Welcome and onboarding.
-3. **Journey management (07–09, 19, 21).** Reuse existing Journey, target and Next step behavior across browsing, detail, editing and guarded deletion. Handle empty and populated states.
-4. **Focus and rewards (10–15).** Connect setup, active focus, pause and completion to existing session logic. Reuse credited minutes and earned checkpoint records in the collection, medal and share preview.
-5. **Activity and settings (16–18, 20).** Adapt history, manual activity, appearance, motion, weekly goals and backup surfaces. Verify the complete path from a fresh visit through returning with saved work.
-
-6. **Separate self-service evaluation.** Before launch, agree on a privacy-preserving way to distinguish first completed sessions, voluntary returns on later days, milestone previews and sharing actions. Compare return behavior before making monetization decisions. Treat pricing, acquisition and launch as separate proposals.
+1. Step 1
 
 ## Verification
 
-**Verification checklist**
-
-- [x] Check all 21 screens in Chromium, Firefox and WebKit at phone and desktop widths and run a virtual screen reader through each screen.
-
-- [x] Review 01–21 in light and dark modes on desktop and phone. Check normal and reduced motion, keyboard navigation, contrast, long names and labels, 200% zoom, visible focus and a 320px viewport. Check that preview-only controls are absent.
-- [x] Follow Welcome → New Journey → Motivation → Choose a target → First Next step → Focus setup. Verify a returning user can switch Journeys, reorder and complete steps, empty the queue and continue later.
-- [x] Exercise setup → focusing → paused → resumed → complete → milestone → share preview. Check a non-milestone finish too. The companion and timer respond to the same session state. Cancellation neither shares nor changes credit.
-- [x] Check Activity before and after a manual entry, including date boundaries, streaks, weekly goals and freezes. Test Settings changes, retained history after edits, backup recovery and cancellation of deletion. Verify exact-name confirmation on disposable test data only.
-
-- [x] Test first visit, isolated demo, import, draft recovery, returning Home, custom duration, pause/resume and refresh while running. Verify 4 minutes earns nothing, 5 earns a fifth, and 25 earns one tomato with no duplicate credit after reload.
-- [x] Verify the 24 → 25 and 29 → 30 examples below. Check keyboard focus, text equivalents, 320px, desktop, 200% zoom, both themes and reduced motion.
-- [x] `pnpm check` passes
-- [x] `pnpm test` passes
-- [x] `pnpm build` passes
-- [x] Affected UI verified in the browser, if applicable
-- [x] Mobile and desktop verified, if responsive UI changed
-- [x] No relevant console errors
-- [x] `pnpm exec tsc --noEmit` and `git diff --check` pass. Inspect the prerendered GitHub Pages build under `/1000-pomodoros/`, including title, manifest, canonical URL, social image, and private-page metadata.
-- [x] Check the first milestone, 25 hours as a final target, 1,000 Pomodoros, fractional credit, long names, and an older earned milestone. Inspect the PNG and caption. Simulate native sharing, cancellation and fallbacks. Verify the public URL and follow its path on the local production preview in a clean browser context.
-- [x] Load pre-rebrand state including an active timer, verify countdown and title restoration, import a legacy backup, round-trip a new export, and reject malformed data safely.
-
-- [x] Select an upcoming step and custom duration, visit Activity and return through Focus. Verify both choices survive and the explicitly started session uses them.
-- [x] Select a Journey with no steps from Focus. Show an accurate empty state and a route to add a step, then return to setup without auto-starting.
-- [x] Submit a manual duration outside the representable date range. Verify inline feedback, unchanged storage, no exception and successful retry.
+- [ ] `pnpm check` passes
+- [ ] `pnpm test` passes
+- [ ] `pnpm build` passes
+- [ ] Affected UI verified in the browser, if applicable
+- [ ] Mobile and desktop verified, if responsive UI changed
+- [ ] No relevant console errors
 
 ## Notes
 
-### Remediation, test and review · 2026-12-24 · Ready to Commit
-
-Reviewed the three findings from December 23 against the dedicated `codex/feature/made-of-minutes` working tree at `7987f269560ccb43ee1580d94df7e04ea6d71bda`. No intervening commits or staged changes. The full feature still has 73 modified tracked files and seven new files listed in the prior review. Only Focus setup, manual session validation, their two test files and this brief changed in this pass.
-
-- **Navigation passes.** In `focus-session-screen.tsx`, a router-scoped draft retains the pending Journey, step and duration during in-app navigation. Explicit links take priority, stale choices resolve against the current Journey and step list, and successful start clears the draft. Unstarted drafts are intentionally memory-only. Saved timers still recover on reload. Two tests exercise the started record, stale step removal and explicit overrides.
-- **Focus passes.** An empty Journey offers Add a Next step in place of a picker with no options. The existing Journey editor can add the step. Returning through Focus enables Start without starting a timer. The new empty Journey regression and responsive browser run covered the full path.
-- **Activity and preferences pass.** `manual-session.ts` uses the same start-date calculation for validation and creation. Out-of-range dates produce a focused inline minutes error before writing. The new StreakScreen test and browser checks confirmed unchanged data and one successful five-minute retry. No new manual duration cap or schema change.
-- **Verification.** Reproduced the three original failures before remediation. One initial combined jsdom run stalled while driving a picker and was stopped. The suite exercises the selected route and real dock, while production browser checks directly exercise both pickers. Node 22.22.0, pnpm 11.12.0. Passed `pnpm check`, `git diff --check`, `pnpm exec tsc --noEmit`, `pnpm test --maxWorkers=2` (507/507 across 43 files), `pnpm build` and `VITE_BASE_PATH=/1000-pomodoros/ pnpm build`. Existing jsdom warnings remain. Tested all three fixes on the prefixed production preview in Chromium, Firefox and WebKit at 320×568 light and 1440×900 dark with reduced motion, using disposable data. All 18 checks passed without page or console errors. Confirmed the selected upcoming step and 37 minutes in the stored session. Repeated keyboard picker dismissal, dialog return focus, grid skip, pause, resume and reload in all three engines.
-- **Review verdict.** Local behavior changes only. Rechecked the four source and test edits against the prior review and inspected the complete change inventory. Interaction quality, visual language, Journey management, identity, first visit, collection, celebration, sharing and continuity retain the earlier evidence because their components, packaging, saved data format and timer engine were unchanged. Earlier screen reader and native sharing limitations still apply. All 12 criteria pass. No remaining blockers. Delivery requires a separate request. The prelaunch evaluation in plan step 6 remains a separate decision.
-
-### Feature review · 2026-12-23 · In Progress
-
-Reviewed the working tree on `codex/feature/made-of-minutes` against `7987f269560ccb43ee1580d94df7e04ea6d71bda`. HEAD equals the baseline, with no staged files, 73 tracked changes and seven untracked additions (four companion SVGs, appearance controls, companion component and remembered duration helper). Include all seven when eventually delivering. No package, build, sync or unrelated changes identified. Only this brief changed during review.
-
-**Blocking findings, in priority order**
-
-1. **Medium · Navigation, 10.** In Chromium at 375×812 select the upcoming verse strumming step and 37 minutes. Use Activity → Focus. Setup silently reverts to the F chord step and 25 minutes. Starting now would use unintended settings. The dock opens a bare route in `src/features/journeys/components/app-navigation.tsx:53`. Selection falls back to saved defaults in `src/features/focus/focus-session-screen.tsx:65–88` and duration lives in component state at lines 824–846. Preserve pending choices across dock navigation, revalidate stale IDs and respect explicit Journey links. Add a navigation regression that checks the resulting session.
-2. **Medium · Focus, 10.** Change Journey to one with no available steps. The same screen says “Your Next step is set” and “No current Next step”. Start is disabled and Change offers only Close. See `src/features/focus/focus-session-screen.tsx:951,996,1024,1103`. Give accurate guidance and link to that Journey’s step editor. Test returning after adding a step. This conflicting guidance predates the redesign and remains visible in the revised flow.
-3. **Low · Activity and preferences, 17.** Enter a description and 1000000000000 focused minutes. The finite number passes `src/features/journeys/manual-session.ts:65–74`, but the computed start at line 107 throws RangeError (“Invalid time value”) before saving. The new Activity entry point shares this existing helper via `src/features/journeys/components/journey-detail-block-dialog.tsx:261–274`. No alert appeared. The session count stayed at 43, then became 44 on a five-minute retry. Validate that the computed date is representable before conversion and cover error, unchanged state and retry. No arbitrary timer limit is required for manual work.
-
-**Evidence and criterion decisions**
-
-- Interaction quality and visual language pass. Shared buttons, selects, `streak-calendar.tsx`, `companion.tsx` and `styles.css` match the recorded 21-screen visual, motion, keyboard and calendar checks.
-- Navigation, Focus and Activity and preferences remain open for findings 1–3 respectively. Existing running timer recovery, pause, completion, weekly goal retry and backfill tests passed. They do not cover these setup and validation cases.
-- Journey management passes. `journey-detail-screen.tsx`, `settings-screen.tsx` and `repository.ts` have exercised edit, reorder, cancellation, exact-name deletion and retained-history paths. The empty queue is manageable in Journey detail. Finding 2 concerns Focus.
-- Identity and First visit pass. `site.ts`, manifest, public metadata, brand assets, campaign copy, `landing-page.tsx` and onboarding match the packaging, sample isolation, draft recovery and returning Home checks.
-- Collect and Celebrate and reflect pass. `session-complete-screen.tsx`, `pomodoro-block.tsx` and the earned list in `journey-detail-screen.tsx` were exercised for fractional credit, one-time completion, 24→25, 29→30 and reopening a past checkpoint.
-- Share by choice passes. `milestone-share.ts` uses earned fields and a fixed public link. Download and caption inspection and the share dialog suite cover consent, privacy, cancellation and fallbacks. Native sharing was simulated.
-- Usability and continuity pass for the specified layouts, keyboard, saved progress and recovery checks. `appearance.tsx`, import controls and v1 repository keys were covered by preference, recovery and backup checks. See the earlier native speech limitations. No claim of full accessibility certification.
-- Reused the preceding 503-test run, both builds, 126 samples and earlier visual results. No subsequent application files changed. Checked the verbose suite and browser logs, reran `pnpm check` and `git diff --check`, and exercised the three additional cases on the local production build with disposable data. The earlier clean console result applies to those samples only. No live delivery or implementation changes.
-
-**Next action.** Return to implementation for these findings and regression tests, then repeat feature test and review. Readiness withheld.
-
-### Feature test rerun · 2026-12-23 · In Progress
-
-Tested the working tree of `codex/feature/made-of-minutes` based on `7987f26` against the 21-screen brief. Only this record changed in the project during this action. The existing regression suite includes the previous failures. No new product failures were found. The next action is a separate feature review.
-
-- **Baseline and identity.** Node 22.22.0 and pnpm 11.12.0. Passed `pnpm check` (171 files), `pnpm exec tsc --noEmit`, `git diff --check`, `pnpm test --maxWorkers=2 --reporter=verbose` (503/503 in 43 files), `pnpm build` and `VITE_BASE_PATH=/1000-pomodoros/ pnpm build`. Inspected title, canonical and social URLs, 1200×630 image, manifest identity and noindex tags on all five private destinations. Vitest emitted jsdom scrollTo and empty href warnings. No corresponding errors in production preview.
-- **First visit, navigation and Journeys.** In isolated Chromium at 320×568, replay and the sample left stored state unchanged. Created Learn guitar through all four onboarding steps, reloaded the draft, reached Focus setup and returned to Home. All 21 states were exercised on the Pages preview. Journey detail, onboarding and repository tests covered keyboard and pointer reorder, promotion, retry and restoration. Reused the earlier Journey switch, empty queue and edit history walkthroughs because the subsequent focus and presentation changes left their persistence logic unchanged.
-- **Focus, collection and celebration.** With disposable v1 state and an accelerated browser clock, Finish early stayed disabled at four minutes. Paused, resumed and reloaded. A five-minute custom timer restored 01:00 in the title and earned 0.2 once. A 25-minute timer restored 21:00 and earned one once. Reload confirmed 24→25 without a new milestone and 29→30 with the earned checkpoint. The running timer suite covered original v1 backup recovery and the repository suite covered cancellation without credit.
-- **Sharing.** Opened the 30-Pomodoro record from Earned milestones with 43 already saved. Caption and downloaded 1200×630 PNG showed 12 hours 30 minutes once, omitted the private reason and retained 30 marks. Escape returned focus. Matched the public URL to the fresh local preview path. Session completion and sharing suites covered the first checkpoint, 25-hour and 1,000-Pomodoro targets, partial progress, native share simulation, cancellation and fallback errors. No live share or external publication.
-- **Activity, preferences and continuity.** Across all engines tested invalid entry, saving five minutes, picker and dialog Escape, focus return and the grid shortcut. Settings, streak and date suites covered cancellation, weekly goal retry, midnight, freezes and backfill. Malformed JSON left state intact. Export, replacement and reload restored all 43 sessions and the original name. Whitespace around an 80-character name kept deletion disabled. Exact confirmation removed only the disposable second Journey and retained all 43 sessions.
-- **Usability.** Repeated the 21 states at 375×812 light and 1440×900 dark in Chromium, Firefox and WebKit. All 126 samples passed overflow, console and automated accessibility checks. Reused the same implementation’s earlier 200% zoom, reduced-motion and screen reader evidence with the limitations recorded below. Earlier test harness retries targeted the wrong dialog, link or duration control and assumed exact minutes after extra elapsed seconds. Repeated with the actual confirmation steps, Earned milestones link, duration radio and a timed five-minute finish. No product changes or relaxed credit assertions.
-
-### Cross-browser and screen reader review · 2026-12-23
-
-- On the production preview under `/1000-pomodoros/`, all 126 samples passed the console and horizontal overflow checks. Chromium 145, Firefox 162 and WebKit 26 each covered 01–21 at 375×812 light and 1440×900 dark. Axe reported no violations for wcag2a, wcag2aa and wcag21aa. Guidepup reached the document or active dialog end in all 21 Chromium phone-width transcripts.
-- Fixed lost focus on dialog dismissal in WebKit, isolated open dialogs from background controls, and moved focus to validation errors or Done after Activity submission. Corrected Activity headings, removed a duplicate file picker stop, summarized decorative progress blocks and added a keyboard shortcut past the interactive grid. Running and paused sessions now focus the available action and expose stable region names.
-- Rechecked picker dismissal, validation, save and focus return, grid bypass, Add Next step dismissal and timer start, pause, resume and reload in all three engines. macOS VoiceOver in Chrome for Testing announced the grid shortcut, session state, reflection, share dialog, activity controls, editing, export and exact-name deletion instructions. Sampled key controls across the 21 screens. Settings audio captured only the end of the switch announcement. The virtual transcript confirmed Reduce motion and its state. Full native Safari speech, Windows readers and physical phones remain unverified.
-- Biome, TypeScript, diff whitespace and the production build passed. Four tests timed out under concurrent load. Two isolated reruns passed all 503 tests across 43 files without timeout changes.
-
-### 21-screen visual review and fixes · 2026-12-23
-
-**Scope and evidence.** Broad remediation because shared controls, layout and navigation affect multiple routes. Reviewed 01–21 with disposable data in a Chromium production preview under `/1000-pomodoros/`. Captured 147 screenshots across 375×812 and 1440×900 in each theme, 320×568 light, 768×1024 light and a real browser zoom of 200% at 1440×900 (720×450 CSS pixels). Used system reduced motion for the dark phone and small phone. No horizontal page overflow, relevant production console errors or automated axe WCAG A/AA violations in the final samples. This is not a screen-reader or cross-browser certification.
-
-- **01–06.** Labeled the visible Pomodoro range on Home. Kept the compact brand header on one line. Aligned onboarding progress bars, fields and actions. Corrected the selected challenge text contrast in both themes.
-- **07–09.** Aligned Journey actions and grouped tablet totals below the title. Verified that the name no longer breaks mid-word at 768px. Kept Start accessible with short-screen navigation in the header.
-- **10–15.** Gave the task more room in setup. Sized running and paused digits from the timer ring and checked both 25:00 and 240:00 at 200% zoom. Rebalanced completion and milestone headings, checked the share preview and dark overlay.
-- **16–21.** Checked connected calendar bands, freezes, dialog focus and keyboard dismissal. Tab reached Add activity, Escape closed the picker and a second Escape returned focus. Checked Reduce motion with Space and Tab to Cancel for an 80-character deletion name. Edit Journey now opens in Settings, returns focus and preserves progress. Backup totals stack on narrow screens.
-- **Retest.** Biome checked 171 files, TypeScript and whitespace checks passed, 503 tests passed in 43 files including a new Settings edit regression. A concurrent intermediate build lost a prerender file. The subsequent production build completed. After the final CSS media-query correction, reran Biome, build, desktop and 200% captures and navigation positioning at 320, 640, 720, 768, 1024 and 1440px. Reused the unchanged storage and historical workflow evidence below. No dependencies or deployment changes.
-- **Status.** Visual review complete. Keep the feature In Progress pending the separate end-to-end verification and release review. Local evidence is in `minutes-visual-review.html` beside the approved walkthrough.
-
-**Interaction revision.** The user superseded the pill controls, inconsistent menus and calendar mascots. Use one control family, responsive press and selection feedback, keyboard focus, reduced motion, and quiet practice bands. Keep the playful companion for focus and earned rewards. Place Journey selection inside Add activity because the calendar aggregates all Journeys. Recheck the four previous failures alongside the shared controls. Baseline 7987f26, uncommitted feature work preserved.
-
-### Interaction retest and review · 2026-12-23 · In Progress
-
-Shared controls now use compact corners, keyboard focus and press feedback. Desktop navigation moved into the header to keep the calendar clear. Mobile retains the bottom dock. Activity uses connected day markers and moves the Journey choice into Add activity. A field error identifies only the affected input.
-
-The four failures in the earlier report below were addressed. Checked the long-name dialog at 320×568, the light desktop calendar at 1060×780 and keyboard selection in the dark 375×812 dialog. Escape dismissed only the picker and preserved the draft. Reopened the earned 250-minute checkpoint and verified its preview caption. Automated tests verify exact-name confirmation, single-duration sharing and credit to a second Journey. No progress model or storage migration changed.
-
-Biome checked 171 files. TypeScript, 502 tests across 43 files, the production build with VITE_BASE_PATH=/1000-pomodoros/ and git diff --check passed. A hot reload produced a devtools source-line hydration warning during edits. It did not recur on reload. Full 21-screen visual coverage including 200% browser zoom, contrast and reduced motion remains open. No delivery.
-
 <!-- Decisions, blockers, and scope changes -->
-
-**Start checkpoint.** User requested `feature start` against the approved walkthrough on baseline `7987f26`. Work on `codex/feature/made-of-minutes` in the dedicated planning worktree. The other checkout contains unrelated sync work.
-
-**Implementation checkpoint.** The five destinations reuse the existing routes. Activity lives at `/streaks` and reuses the Journey manual-entry form. The dock stays available during setup and hides during active focus. The 21 states include existing screens and dialogs. Appearance and reduced motion are local device preferences, separate from the versioned backup. The previous storage key, export format, target identifiers, install scope and canonical path remain intact.
-
-**Checks during start.** Biome checked 171 files. TypeScript, 495 Vitest tests across 43 files, the production build with `VITE_BASE_PATH=/1000-pomodoros/` and the whitespace check passed. Inspected prerendered public metadata, manifest path, private robots tags and the actual 1200×630 preview. Regression tests cover the isolated replay, goal and appearance controls, private reason editing, adding activity, the caption invitation and the 24, 25, 29 and 30 tomato sections.
-
-**Browser evidence.** Local checks covered Welcome, theme switching, all four onboarding steps, setup, countdown recovery after reload, pause, resume, cancellation and a manual 25-minute entry earning First Pomodoro. A 375×812 check exposed a hidden start action. Moved it ahead of the explanatory preview and confirmed it cleared the dock. Also sampled Activity at 320×568 and Home at 1280×800. No errors appeared in the sampled console. Test data was local to port 3178.
-
-### Feature test · 2026-12-23 · In Progress
-
-Tested the working tree on `codex/feature/made-of-minutes` against `7987f26` and the 21-state brief. This action changed four test files and this brief only. Seven new cases cover legacy timers, goal retry, deletion, historical checkpoints and share output. No product, build setting or delivery changes.
-
-**Results.** Node 22.22.0 and pnpm 11.12.0. `pnpm check` passed for 171 files. `pnpm exec tsc --noEmit` and `git diff --check` passed. Final `pnpm test` ran 502 tests across 43 files. 499 passed and three new regression cases failed. An earlier five-second timeout on the large Journey view did not recur on separate runs. Both `pnpm build` and `VITE_BASE_PATH=/1000-pomodoros/ pnpm build` succeeded. Two earlier Pages attempts timed out connecting to the local prerender server. Reused the successful builds after test-only changes because application and packaging inputs were unchanged.
-
-**Reproducible failures**
-
-1. **Delete Journey, 21.** At 320×568, create an 80-character name using Writing and 73 x characters. Open deletion in Settings. The dialog spans y = −59 to 627 with no internal scrolling. Close is above the screen and Cancel ends at y = 606. Scrolling and Tab leave it clipped. Escape works. Verify again with keyboard and touch after remediation. jsdom cannot test this layout.
-2. **Delete Journey, 21.** Enter the correct name surrounded by a space on each side. Delete becomes enabled despite the exact-name requirement. Confirmed on the local production build and in `settings-screen.test.tsx`. Cancel preserved the data. No live data was deleted.
-3. **Journey detail and milestone, 08/14.** Open a previously earned milestone via its marked tomato. Only session contributions and manual entry are available. Neither the full collection nor the normal view links to the earned record. The ten-tomato regression in `journey-detail-screen.test.tsx` fails. Browser reproduction used the first tomato after 25 were earned. This also blocks rediscovery of past share cards.
-4. **Share, 15.** At 30 tomatoes, “12 hours 30 minutes focused” appears twice in the caption and on the PNG. The unique-duration test in `milestone-share.test.ts` fails. The earned value, date, 30 marks, signature, invitation and public URL were otherwise correct.
-
-**Evidence by flow**
-
-- **Identity, first visit and navigation, 01–07.** Inspected generated title, manifest, canonical URL, 1200×630 social image metadata and private noindex tags under the Pages prefix. The hydrated landing tab shortens the full search title to Made of Minutes. Local production preview on 127.0.0.1 port 4187 opened Welcome on a fresh origin. Exercised replay, read-only sample, legacy import, new Journey, draft reload, both 1,000 options, first Next step, setup and switching. Landing, site and onboarding suites passed. Five destinations worked. Historical milestone navigation remains open.
-- **Journeys, 07–09 and 19.** Editing a private reason retained 30 tomatoes after reload. Added a queued step, completed the current one, confirmed promotion and reloaded an empty queue. Existing pointer and keyboard reorder, retry, target and history tests passed. See the history and deletion failures.
-- **Focus, collection and rewards, 10–15.** Resumed disposable v1 backups with one second left. The 24→25 transition showed five tomatoes remaining and no milestone, with no duplicate after reload. The 29→30 transition opened the earned 12h 30m record. Started a custom five-minute timer, reloaded at 04:50 with matching title, paused and cancelled. New v1 import and five-minute remount test passed. Completion, partial fills, overtime and sharing simulations exercised error, cancellation, copy and download behavior. Inspected the actual downloaded 1200×630 PNG. Escape restored focus. Validated final sections for 25 hours and 1,000 tomatoes. No external post or live share was made.
-- **Activity, preferences and backup, 16–18 and 20.** Four manual minutes were rejected. Five changed 30 to 30.2 with a manual label and no duplicate streak day. Checked month navigation, weekly goals and reduced motion after reload. Simulated a failed goal save and retry. Exported 25 sessions, replaced disposable data, then restored the exported file through confirmation and reloaded. Recovered 10h 25m and weekly goal 10. Invalid backup, freeze and historical reconciliation tests passed.
-- **Usability.** Sampled light and dark at 320×568 and 1280×800, plus running focus at 375×812. Checked keyboard focus, Escape, motion suppression and screen-reader labels. No preview console errors or warnings observed. At 640×400 tested the equivalent viewport for 200% zoom. The browser shortcut did not change actual zoom. Full 21-state visual comparison, contrast audit and actual 200% zoom remain open. Native share was simulated in Vitest. Browser checks used local production assets only.
-
-**Next unfinished step.** Remediate the four issues in an implementation action, then rerun verification including the long-name dialog, historical milestones and both share surfaces. Keep review and delivery separate.
-
-**Scope reset.** The writer deadline calculator, interviews, manual planning and US$5 offer are retired. Writing remains one example among many. Preserve the existing local-first app and no-due-dates rule. No recruitment, paid acquisition, analytics integration, billing, account or sync changes, or publication are authorized. Earlier writer research does not establish demand for this product.
-
-**Reference example.** Journey “Learn guitar”, Next step “Practice the G to C chord change”, ready timer 25:00, primary action “Start focus”. Show 24 filled tomatoes and 26 outlines toward 50, representing 10 hours of practice. The previous checkpoint was 20 and the next is 30, so 4 of 10 units in that interval are complete. After 25 more minutes show 25 tomatoes and 10h 25m, with five to go. Celebrate 30 at 12h 30m. Do not treat 25 as an automatic milestone on this Journey.
-
-### Selected design — the focus companion
-
-The approved reference is the interactive **Made of Minutes · App walkthrough** (`minutes-walkthrough.html`, following `made-of-minutes-groove.html`). It supersedes the [Stitch A–F explorations](https://stitch.google.com/projects/9322980471870084912). Apple-inspired restraint guides the controls and typography. Duolingo-inspired warmth comes from the original tomato companion and the pleasure of collecting visible progress.
-
-- **Shell.** Pair the smiling tomato mark and Made of Minutes wordmark with a compact square appearance control. Use Manrope, generous spacing, soft 20–26px corners, subtle elevation, rectangular actions with 10px corners and clear icons with labels. Give each screen one prominent task. Keep bottom navigation quiet and secondary to focus.
-- **Appearance.** The light reference uses a mist canvas (#F5F5F7), white surfaces, ink (#18181B) and deep red accents (#CF3032). Dark uses graphite (#101012), raised charcoal (#222226), near-white type (#FAFAFA) and lighter red accents (#FF6665). Invert the high-contrast primary button. Preserve red fruit and green leaves across both modes. Check contrast against actual surfaces.
-- **Personality.** Use a small smiling brand mark, a larger headphone-wearing tomato for practice and a gold tomato medal for milestones. The companion can gently nod during focus, rest while paused and smile on completion. Keep the motion subtle. Show a static equivalent when motion is reduced. No guilt, competition or distracting prompts.
-- **Responsive layout.** Home pairs Journey copy with the companion. Focus pairs the companion with large, stable tabular digits. On narrow screens stack the companion above the main task. Wrap a ten-tomato strip into two rows of five when necessary. Preserve distinct full, partial, future and newly earned states with equivalent text.
-- **Prototype boundary.** The Preview dropdown, mascot size tools, simulated finish, fixed dates and sample numbers are review aids. A screen can be a state or dialog within an existing route. The walkthrough does not prescribe 21 new routes or authorize replacing real safeguards with simulated actions. Confirmed decisions in `context/decisions.md` and existing behavior govern where the mock simplifies a flow.
-
-### Screen inventory
-
-Numbers follow the walkthrough picker. First visits start at 02. Returning users resume at 01 or the existing active-session recovery state.
-
-| ID | Screen | Purpose, visible state and next action |
-| --- | --- | --- |
-| 01 | Home | Show the current Journey, Next step, duration and companion. Offer focus setup or step management. Show focused time, a checkpoint strip, remaining effort, streak and links to detail and all Journeys. |
-| 02 | Welcome | Introduce “Great things are made of minutes.” Show how tomatoes accumulate. Offer Start a Journey, a read-only sample and import. |
-| 03 | New Journey | Ask what the person wants to practice, with one name field. Continue to motivation or cancel without creating a partial Journey. |
-| 04 | Motivation | Collect a personal reason in the user’s words. Preserve the draft when going back and keep the reason private. |
-| 05 | Choose a target | Explain the 25-minute unit. Pair presets and existing custom targets with equivalent time. Preserve the distinction between 1,000 tomatoes and 1,000 hours. |
-| 06 | First Next step | Ask for one concrete action. Creating the Journey opens setup without starting the timer. |
-| 07 | Journeys | Browse saved Journeys with distinct icons, names, focused time and progress toward each goal. Open a Journey or add another. |
-| 08 | Journey detail | Show the complete collection, goal, next checkpoint and earned milestones. Offer the current step, focus, manual entry and editing. Preserve access to earlier progress for large goals. |
-| 09 | Next steps | Separate the current action from the ordered queue. Add, rename, reorder, promote, complete or remove steps with keyboard and touch access. Handle an empty queue. |
-| 10 | Focus setup | Pair the resting companion with Journey, step and duration. Suggest 25:00 for a fresh session, honor remembered duration and provide adjustment controls and Start focus. |
-| 11 | Focusing | Keep the remaining time, current task and Pause prominent. Use quiet companion motion and retain timer recovery, title and completion behavior. |
-| 12 | Paused | Freeze the time and motion. Resume at the same remaining time or follow the existing end-session flow. |
-| 13 | Session complete | Show the smiling companion, minutes credited, updated total and newly filled tomatoes. Offer Home or the next action, and a milestone only when earned. |
-| 14 | Milestone | Present the gold medal, Journey name, earned checkpoint, time and tomato strip. Revisit from detail, preview sharing or return privately. |
-| 15 | Share preview | Show the branded image and first-person caption before any external action. Support explicit sharing, download, copy and cancellation. |
-| 16 | Activity | Browse months with continuous practice bands and clearly marked freezes, focused time, Pomodoros, streak and freeze information. Review entries and open Add activity. |
-| 17 | Add activity | Show the selected Journey, practice date and focused minutes. Validate before saving. Label manual credit, refresh progress and support cancellation. |
-| 18 | Settings | Group appearance, reduced motion, weekly goal, saved data and Journey management. Show current values and preserve existing preferences. |
-| 19 | Edit Journey | Change name, private motivation or target while retaining history. Support save and cancel. Keep deletion separate from ordinary edits. |
-| 20 | Backup | Offer export and import of local progress. Explain replacement, retain confirmation and validation, and leave saved progress intact on failure. |
-| 21 | Delete Journey | Identify the selected Journey and explain permanent loss. Keep cancellation prominent. Require the exact Journey name before enabling deletion and respect active-session safeguards. |
-
-**Rebrand details to retain for later review**
-
-- **Entry.** The primary action “Start a Journey” opens the existing Journey flow. Never auto-start. Keep sample and import access secondary. An isolated replay can show one tomato growing to 60 over 25 hours without inventing a 60-unit checkpoint. Show the same information without motion.
-- **Challenge.** Present “The 1,000 Pomodoro Challenge” as an optional invitation tied to the existing selectable target of 25,000 minutes (416h 40m). Keep the distinct 1,000-hour target (2,400 Pomodoros), default selection, smaller and custom goals, and existing milestone rules. No enrollment, deadline, or change to saved targets.
-- **A milestone worth sharing.** From Session Complete, an earned milestone leads to a preview of a 1200×630 PNG and a concise first-person caption. Lead with the user’s Journey and time at that checkpoint. Keep the milestone, date, accurate tomato section and discreet Made of Minutes signature legible. Use the earned value even after more practice. Never infer session counts or skill mastery from minutes.
-- **An invitation back.** The caption includes the brand, “What are you making with your minutes?” and the public landing URL. The card identifies the product even if separated from its caption. Sharing stays voluntary with native file or text sharing, download and copy alternatives, quiet cancellation, and recoverable errors. Include no private route, IDs, motivation, Next steps, or reflections. Only the user initiates a share.
-- **Discovery.** Use “Made of Minutes” and “Focus Timer & Practice Tracker” in public search and install copy. Update the manifest, descriptions, Open Graph and Twitter metadata, image alt text, and the actual 1200×630 social image. A shared public link previews an illustrative branded example with no personal data. Preserve canonical and asset URLs, install identity and scope, and private-page indexing restrictions.
-- **Campaign copy.** Align `docs/conversion-copy-system.md` and `context/DESIGN.md` with the new identity. Include the store title and subtitle, tagline, invitation, challenge and a proposed “Your first song is made of minutes.” campaign with variants for a first novel, first business, and future self. Draft a short launch post and an example milestone caption that invite the reader to begin. Distinguish examples from real achievements.
-- **Continuity.** Existing local Journeys, activity, preferences, timers, and backups remain usable without migration. Preserve storage keys, backup identifiers and version, and the deployed base path. Invalid imports leave progress intact. No user-authored content is renamed.
-- **Accessibility.** The new wordmark, copy, replay and sharing controls fit mobile, desktop and zoomed layouts. Provide visible keyboard focus, readable contrast, descriptive labels, and a text equivalent for progress without announcing every animation frame.
-- **Stable identity.** Keep the deployed base path and current public URL. No domain purchases, store submissions or launch commitments. Defer pricing, tier limits and channel selection.
 
 ## History
 
@@ -534,3 +336,9 @@ Append completed work from earliest to latest using this format:
 - Branch: `codex/feature/landing-page-action-hierarchy-cleanup`
 - Summary: Removed the competing sticky-header onboarding CTA, kept the hero and closing Journey actions, and made the saved-progress import utility compact on narrow screens while preserving its accessible name and restore flow.
 - Verification: `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test` (43 files, 488 tests), `pnpm build` (client, SSR, and 13 prerendered routes), `git diff --check`, and clean-origin browser checks at 320×568, 375×812, 768×900, 1440×900, and 640×400 with visible keyboard focus, 44px+ controls, no overflow, and no console warnings or errors passed.
+
+### 2026-12-24 — Made of Minutes
+
+- Branch: `codex/feature/made-of-minutes`
+- Summary: Rebranded the Pomodoro tracker across 21 screens with a focus companion, light and dark appearances, accessible progress, Journey and Next step controls, manual activity and shareable milestone cards. Preserved existing timers and backups.
+- Verification: `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test --maxWorkers=2` (507 tests in 43 files), default and Pages builds, and `git diff --check` passed. Checked all 21 screens in Chromium, Firefox and WebKit, with targeted retests for Focus drafts, empty Journeys and invalid manual durations. Verified the rebased patch matched the reviewed feature.
